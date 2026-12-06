@@ -11,6 +11,7 @@ import {
   Users,
   Settings,
   LogOut,
+  Users,
   PanelLeftClose,
   PanelLeftOpen,
   ClipboardList,
@@ -65,9 +66,11 @@ interface SidebarProps {
    *  la MÊME valeur pour fusionner parfaitement avec le fond pastel de la page. */
   mainBg?: string;
   onlineBookingCount?: number;
+  isVisitor?: boolean;
+  onRequireAuth?: (next?: string) => void;
 }
 
-function SidebarImpl({ userRole, userName, companyName, companyLogo = null, themeColor = null, collapsed = false, onToggle, onCloseMobile, mainBg, onlineBookingCount = 0 }: SidebarProps) {
+function SidebarImpl({ userRole, userName, companyName, companyLogo = null, themeColor = null, collapsed = false, onToggle, onCloseMobile, mainBg, onlineBookingCount = 0, isVisitor = false, onRequireAuth }: SidebarProps) {
   const { lang } = useLanguage();
   const { theme } = useTheme();
   const t = translations[lang].sidebar;
@@ -111,9 +114,9 @@ function SidebarImpl({ userRole, userName, companyName, companyLogo = null, them
 
   const filteredItems = useMemo(
     () => navItems
-      .filter((item) => !item.roles || item.roles.includes(navigationRole))
+      .filter((item) => isVisitor || !item.roles || item.roles.includes(navigationRole))
       .map((item) => ({ ...item, label: t.navItems[item.translationIndex]?.label ?? "" })),
-    [navigationRole, t.navItems]
+    [navigationRole, t.navItems, isVisitor]
   );
 
   return (
@@ -302,19 +305,19 @@ function SidebarImpl({ userRole, userName, companyName, companyLogo = null, them
           {!isCollapsed && (
             <div className="flex-1 min-w-0">
               <p className="text-[11px] font-bold truncate" style={{ color: themeStyles.textColor }}>{userName}</p>
-              <p className="text-[9px] font-semibold" style={{ color: themeStyles.mutedTextColor }}>{getRoleLabel(userRole)}</p>
+              <p className="text-[9px] font-semibold" style={{ color: themeStyles.mutedTextColor }}>{isVisitor ? "Visiteur" : getRoleLabel(userRole)}</p>
             </div>
           )}
           {!isCollapsed && (
             <button
-              onClick={handleLogout}
-              disabled={loggingOut}
+              onClick={isVisitor ? () => onRequireAuth?.("/") : handleLogout}
+              disabled={!isVisitor && loggingOut}
               style={{ color: themeStyles.mutedTextColor }}
               className="p-1 rounded-md hover:opacity-75 transition-opacity disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
-              title={t.logoutTooltip}
-              aria-label={t.logoutTooltip}
+              title={isVisitor ? "Se connecter" : t.logoutTooltip}
+              aria-label={isVisitor ? "Se connecter" : t.logoutTooltip}
             >
-              <LogOut className="w-3 h-3" />
+              {isVisitor ? <Users className="w-3 h-3" /> : <LogOut className="w-3 h-3" />}
             </button>
           )}
         </div>
