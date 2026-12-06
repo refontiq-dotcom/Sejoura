@@ -1,16 +1,14 @@
 -- ============================================================================
--- SÉJOURA — Corriger le rôle lors de l'association d'un profil existant
+-- SÉJOURA — Rôle par défaut des inscriptions publiques
 --
--- Lors d'une inscription admin_residence, handle_new_user peut retrouver un
--- profil public.users préexistant (créé sans auth_user_id) et lui associer le
--- compte Auth. Avant ce correctif, cette association conservait toujours le
--- rôle existant : un profil client restait donc client et la barre latérale
--- n'affichait que Tableau de bord et Paramètres.
+-- Séjoura est un SaaS de gestion de résidences : il n'existe pas d'inscription
+-- publique pour les voyageurs/clients. Toute création publique de compte Auth
+-- correspond donc à un administrateur de résidence.
 --
--- Le correctif promeut uniquement un profil client sans tenant vers
--- admin_residence lorsque les métadonnées du signup le demandent explicitement.
--- Les rôles receptionniste / menagere et les profils déjà rattachés à un tenant
--- sont préservés (notamment le parcours d'activation par PIN des employés).
+-- Les employés sont créés par l'administrateur avec un profil métier préalable.
+-- Le trigger doit rattacher leur compte Auth à ce profil et conserver son rôle.
+-- Les métadonnées envoyées par un navigateur ne sont jamais une autorité pour
+-- attribuer un rôle privilégié.
 -- ============================================================================
 
 CREATE OR REPLACE FUNCTION public.handle_new_user()
@@ -21,17 +19,15 @@ SET search_path = public
 AS $$
 DECLARE
   meta_phone TEXT := NULLIF(NEW.raw_user_meta_data->>'phone', '');
-  meta_role  TEXT := NEW.raw_user_meta_data->>'role';
 BEGIN
-  -- 1. Associer le compte Auth au profil précréé, sans écraser les rôles
-  --    des employés. Un signup admin explicite peut promouvoir un profil
-  --    client non rattaché à un tenant.
+  -- 1. Rattacher d'abord le compte au profil précréé par l'administrateur.
+  --    Les rôles employés existants sont conservés. Un ancien profil client
+  --    sans tenant devient un admin lors d'une inscription publique.
   UPDATE public.users
   SET auth_user_id = NEW.id,
       email        = COALESCE(public.users.email, NEW.email),
       role         = CASE
-        WHEN meta_role = 'admin_residence'
-          AND public.users.role = 'client'::public.user_role
+        WHEN public.users.role = 'client'::public.user_role
           AND public.users.tenant_id IS NULL
         THEN 'admin_residence'::public.user_role
         ELSE public.users.role
@@ -52,16 +48,13 @@ BEGIN
     RETURN NEW;
   END IF;
 
-  -- 2. Aucun profil préexistant correspondant : créer le profil normalement.
+  -- 2. Aucun profil préexistant : une inscription publique crée toujours
+  --    un administrateur de résidence. Le rôle fourni par le client est ignoré.
   INSERT INTO public.users (auth_user_id, email, role, full_name, phone, is_active)
   VALUES (
     NEW.id,
     NEW.email,
-    CASE
-      WHEN meta_role IN ('super_admin', 'admin_residence', 'receptionniste', 'menagere', 'client')
-      THEN meta_role::public.user_role
-      ELSE 'client'::public.user_role
-    END,
+    'admin_residence'::public.user_role,
     COALESCE(NEW.raw_user_meta_data->>'full_name', NEW.email, ''),
     COALESCE(meta_phone, ''),
     TRUE
