@@ -73,7 +73,7 @@ const EMPTY_FORM = {
 function HrPageContent() {
   const searchParams = useSearchParams();
   const [loading, setLoading] = useState(true);
-  const { user, tenantId, plan } = useCurrentUser();
+  const { user, tenantId, plan, requireAuth } = useCurrentUser();
   const { symbol } = useCurrency();
   const currentUserId = user?.id || "";
   const [records, setRecords] = useState<HrEmployee[]>([]);
@@ -147,6 +147,7 @@ function HrPageContent() {
   }
 
   function openNew() {
+    if (!requireAuth()) return;
     if (!requireHrAccess()) return;
     setEditing(null);
     setForm(EMPTY_FORM);
@@ -154,6 +155,7 @@ function HrPageContent() {
   }
 
   function openEdit(rec: HrEmployee) {
+    if (!requireAuth()) return;
     if (!requireHrAccess()) return;
     setEditing(rec);
     setForm({
@@ -198,6 +200,7 @@ function HrPageContent() {
   }
 
   async function handleSave() {
+    if (!requireAuth()) return;
     if (!requireHrAccess()) return;
     if (!form.full_name.trim()) {
       toast.error("Le nom complet est requis 📋");
@@ -258,6 +261,7 @@ function HrPageContent() {
   }
 
   async function handleDelete() {
+    if (!requireAuth()) return;
     if (!requireHrAccess()) return;
     if (!deleteTarget) return;
     setDeleting(true);

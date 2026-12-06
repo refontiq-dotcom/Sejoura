@@ -127,6 +127,24 @@ interface MonthlyRevenueData {
   revenue: number;
 }
 
+function buildEmptyRoomStatusData(): RoomStatusData[] {
+  return [
+    { status: "occupied", count: 0 },
+    { status: "available", count: 0 },
+    { status: "cleaning", count: 0 },
+    { status: "alert", count: 0 },
+  ];
+}
+
+function buildEmptyMonthlyRevenue(now: Date, lang: Lang): MonthlyRevenueData[] {
+  const result: MonthlyRevenueData[] = [];
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    result.push({ month: d.toLocaleString(lang, { month: "short" }), revenue: 0 });
+  }
+  return result;
+}
+
 function normalizeUnknownError(err: unknown): Error {
   if (err instanceof Error) return err;
   if (err && typeof err === "object") {
@@ -792,7 +810,7 @@ export default function DashboardPage() {
   const [roomStatusData, setRoomStatusData] = useState<RoomStatusData[]>([]);
   const [monthlyRevenue, setMonthlyRevenue] = useState<MonthlyRevenueData[]>([]);
   const [trendPercentage, setTrendPercentage] = useState(0);
-  const { user, tenantId } = useCurrentUser();
+  const { user, tenantId, loading: userLoading } = useCurrentUser();
   const userId = user?.id || "";
   const userRole = user?.role || "";
   const [actionLoading, setActionLoading] = useState<string>("");
@@ -827,16 +845,24 @@ export default function DashboardPage() {
   const loadDashboardData = useCallback(async (isSilent = false, date?: string) => {
     if (!isSilent) setLoading(true);
     setError(false);
+    let retryScheduled = false;
     try {
         const supabase = createClient();
 
         // tenantId vient désormais du contexte partagé (déjà chargé par le
         // layout) — plus besoin de revérifier la session ni de rappeler la
-        // table users ici. S'il n'est pas encore disponible (onboarding en
-        // cours), on retente en silence, comme avant.
+        // table users ici.
         if (!tenantId) {
+          // Visiteur anonyme : dashboard en lecture seule, sans données d'un tenant.
+          if (!user && !userLoading) {
+            setHasAccommodations(true);
+            setRoomStatusData(buildEmptyRoomStatusData());
+            setMonthlyRevenue(buildEmptyMonthlyRevenue(new Date(), lang));
+            return;
+          }
           if (!isSilent && loadRetriesRef.current < 10) {
             loadRetriesRef.current += 1;
+            retryScheduled = true;
             const delay = 1000 + loadRetriesRef.current * 500;
             setTimeout(() => setTenantRetry((value) => value + 1), delay);
             return;
@@ -1246,9 +1272,9 @@ export default function DashboardPage() {
         // et l'utilisateur peut interagir avec l'app. Le prochain polling (30s)
         // ou la navigation rechargera les données correctement.
       } finally {
-        if (!isSilent) setLoading(false);
+        if (!isSilent && !retryScheduled) setLoading(false);
       }
-  }, [activeAccommodationId, lang, tenantId]);
+  }, [activeAccommodationId, lang, tenantId, user, userLoading]);
 
   useEffect(() => {
     let cancelled = false;

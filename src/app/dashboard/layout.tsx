@@ -7,6 +7,7 @@ import type { OnboardingStatusResponse } from "@/app/api/auth/onboarding-status/
 import { toast } from "sonner";
 import { Sidebar } from "@/components/dashboard/sidebar";
 import { Header } from "@/components/dashboard/header";
+import { AuthModal } from "@/components/auth/auth-modal";
 import { Skeleton, DashboardSkeletons } from "@/components/ui/skeletons";
 import { OnboardingModal } from "@/components/dashboard/onboarding-modal";
 import { OnboardingChecklist } from "@/components/dashboard/onboarding-checklist";
@@ -257,7 +258,8 @@ export default function DashboardLayout({
         const { data: { session } } = await supabase.auth.getSession();
 
         if (!session) {
-          router.push(LOGIN_ROUTE);
+          // Mode découverte : le visiteur peut explorer le dashboard en lecture seule.
+          setLoading(false);
           return;
         }
 
@@ -560,14 +562,43 @@ export default function DashboardLayout({
   // Contexte utilisateur mémoïsé : sans useMemo, le CurrentUserProvider
   // reçoit un nouvel objet à chaque render et force la page entière à
   // re-render (consommateur principal du dashboard, ~2200 lignes).
+  // Authentification à la demande : les actions sensibles ouvrent le modal.
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authModalNext, setAuthModalNext] = useState("/");
+  const openAuthModal = useCallback((next: string = "/") => {
+    setAuthModalNext(next);
+    setAuthModalOpen(true);
+  }, []);
+  const requireAuth = useCallback(
+    (next?: string) => {
+      if (user) return true;
+      openAuthModal(next || pathname || "/");
+      return false;
+    },
+    [user, openAuthModal, pathname]
+  );
+
   const currentUserValue = useMemo(
     () => ({
       user,
       tenantId: user?.tenant_id ?? "",
       plan,
       loading: false,
+      isVisitor: false,
+      requireAuth: () => true,
     }),
     [user, plan]
+  );
+  const currentUserValueVisitor = useMemo(
+    () => ({
+      user: null,
+      tenantId: "",
+      plan: "free",
+      loading: false,
+      isVisitor: true,
+      requireAuth,
+    }),
+    [requireAuth]
   );
 
   if (loading) {
@@ -613,9 +644,10 @@ export default function DashboardLayout({
     );
   }
 
-  if (!user) {
-    return null;
-  }
+  const isVisitor = !user;
+  const visitorUserName = "Visiteur";
+  const visitorUserRole = "";
+  const visitorTenantId = "";
 
   return (
     <div
@@ -633,8 +665,8 @@ export default function DashboardLayout({
     >
       <TopLoadingBar />
       <Sidebar
-        userRole={user.role}
-        userName={user.full_name}
+        userRole={isVisitor ? visitorUserRole : user.role}
+        userName={isVisitor ? visitorUserName : user.full_name}
         companyName={companyName}
         companyLogo={companyLogo}
         themeColor={themeColor}
@@ -643,12 +675,14 @@ export default function DashboardLayout({
         onToggle={toggleSidebar}
         onCloseMobile={closeMobileSidebar}
         onlineBookingCount={onlineBookingCount}
+        isVisitor={isVisitor}
+        onRequireAuth={openAuthModal}
       />
 
       <NotificationsProvider
-        tenantId={user.tenant_id ?? ""}
-        userId={user.id ?? ""}
-        userRole={user.role ?? ""}
+        tenantId={isVisitor ? visitorTenantId : user.tenant_id ?? ""}
+        userId={isVisitor ? "" : user.id ?? ""}
+        userRole={isVisitor ? visitorUserRole : user.role ?? ""}
       >
         <div className={`${sidebarCollapsed ? "lg:ml-20" : "lg:ml-60"} transition-[margin] duration-300`}>
           <div
@@ -660,16 +694,18 @@ export default function DashboardLayout({
               title={headerMeta.title}
               subtitle={headerMeta.subtitle}
               onMenuClick={toggleSidebar}
-              userName={user.full_name}
-              userRole={user.role}
-              userEmail={user.email}
-              avatarUrl={user.avatar_url}
-              lastLogin={user.last_login_at}
+              userName={isVisitor ? visitorUserName : user.full_name}
+              userRole={isVisitor ? visitorUserRole : user.role}
+              userEmail={isVisitor ? undefined : user.email}
+              avatarUrl={isVisitor ? undefined : user.avatar_url}
+              lastLogin={isVisitor ? undefined : user.last_login_at}
               companyName={companyName}
               plan={plan}
               monthlyPrice={monthlyPrice}
               scrolled={headerScrolled}
-              tenantId={user.tenant_id ?? ""}
+              tenantId={isVisitor ? visitorTenantId : user.tenant_id ?? ""}
+              isVisitor={isVisitor}
+              onRequireAuth={openAuthModal}
               onOpenOnboarding={
                 isResidenceAdmin && !onboarding.status?.isOnboarded
                   ? onboarding.openChecklist
@@ -683,7 +719,7 @@ export default function DashboardLayout({
             className="p-3 md:p-4 relative transition-colors duration-200"
           >
             <div key={pathname} className="animate-page-enter">
-              <CurrentUserProvider value={currentUserValue}>
+              <CurrentUserProvider value={isVisitor ? currentUserValueVisitor : currentUserValue}>
                 {children}
               </CurrentUserProvider>
             </div>
@@ -704,6 +740,14 @@ export default function DashboardLayout({
 
       {needsReauth && (
         <ReauthModal onVerified={() => setNeedsReauth(false)} />
+      )}
+
+      {isVisitor && (
+        <AuthModal
+          open={authModalOpen}
+          onClose={() => setAuthModalOpen(false)}
+          next={authModalNext}
+        />
       )}
 
       {isResidenceAdmin && (

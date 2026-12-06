@@ -114,7 +114,9 @@ export async function middleware(req: NextRequest) {
   const isMenage = pathname.startsWith("/menage");
 
   if (!user) {
-    if (isDashboard) return NextResponse.redirect(new URL("/", req.url));
+    // Découverte publique : le dashboard et ses modules sont consultables
+    // sans session. Les actions d’écriture restent protégées par les API/RLS
+    // et déclenchent le modal de connexion côté interface.
     if (isMenage) return NextResponse.redirect(new URL("/employee-login", req.url));
     return supabaseResponse;
   }

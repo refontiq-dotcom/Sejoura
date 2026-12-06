@@ -94,7 +94,7 @@ function fmtSigned(amount: number, fmt: (n: number) => string) {
 export default function ShiftPage() {
   const { fmt } = useCurrency();
   const [loading, setLoading] = useState(true);
-  const { user, tenantId } = useCurrentUser();
+  const { user, tenantId, requireAuth } = useCurrentUser();
   const userName = user?.full_name || "";
   const userId = user?.id || "";
   const [accommodationId, setAccommodationId] = useState<string | null>(null);
@@ -337,6 +337,7 @@ export default function ShiftPage() {
 
   // ── Ouverture du shift ────────────────────────────────────────────────────
   function openOpenShiftModal() {
+    if (!requireAuth()) return;
     // Suggère la reprise de caisse du dernier shift fermé (collègue)
     const lastClosed = closedShifts[0];
     const suggestion = lastClosed?.counted_cash ?? 0;
@@ -380,6 +381,7 @@ export default function ShiftPage() {
 
   // ── Fermeture du shift (relève de caisse) ────────────────────────────────
   function openCloseShiftModal() {
+    if (!requireAuth()) return;
     setCloseShiftForm({
       counted_cash: String(expectedCashLive),
       notes: "",
@@ -497,7 +499,7 @@ export default function ShiftPage() {
             <User className="w-4 h-4 flex-shrink-0" />
             <span className="truncate">{userName}</span>
           </div>
-          <Button onClick={() => setManualModalOpen(true)} className="gap-2" variant="outline" size="sm">
+          <Button onClick={() => { if (!requireAuth()) return; setManualModalOpen(true); }} className="gap-2" variant="outline" size="sm">
             <Plus className="w-4 h-4" /> Opération de caisse
           </Button>
         </div>

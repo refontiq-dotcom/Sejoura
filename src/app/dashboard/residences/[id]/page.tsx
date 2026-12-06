@@ -33,7 +33,7 @@ export default function ResidenceDetailPage() {
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const { user, tenantId } = useCurrentUser();
+  const { user, tenantId, requireAuth } = useCurrentUser();
   const isReadOnly = user?.role === "receptionniste";
   const [residence, setResidence] = useState<Accommodation | null>(null);
   const [roomTypes, setRoomTypes] = useState<RoomType[]>([]);
@@ -134,6 +134,7 @@ export default function ResidenceDetailPage() {
   const currentTypes = roomTypes.filter((rt) => rt.accommodation_id === residenceId);
 
   function openEditResidenceModal() {
+    if (!requireAuth()) return;
     setResidenceForm({
       name: residence!.name,
       accommodation_type: residence!.accommodation_type === "hotel" ? "hotel" : "residence",
@@ -147,6 +148,7 @@ export default function ResidenceDetailPage() {
   }
 
   async function handleSaveResidence() {
+    if (!requireAuth()) return;
     if (!residenceForm.name) {
       toast.error("Le nom de l'établissement est requis.");
       return;
@@ -207,6 +209,7 @@ export default function ResidenceDetailPage() {
   }
 
   function openAddRoomModal() {
+    if (!requireAuth()) return;
     setEditingRoom(null);
     setRoomForm({
       room_number: "",
@@ -218,6 +221,7 @@ export default function ResidenceDetailPage() {
   }
 
   function openEditRoomModal(room: Room) {
+    if (!requireAuth()) return;
     setEditingRoom(room);
     setRoomForm({
       room_number: room.room_number,
@@ -229,6 +233,7 @@ export default function ResidenceDetailPage() {
   }
 
   async function saveRoom() {
+    if (!requireAuth()) return;
     if (!roomForm.room_number || !roomForm.room_type_id) {
       toast.error("Il manque des champs obligatoires ! Remplissez tout 📋");
       return;
@@ -312,6 +317,7 @@ export default function ResidenceDetailPage() {
   }
 
   function openAddTypeModal() {
+    if (!requireAuth()) return;
     setEditingType(null);
     setTypeErrors({});
     setTypeForm({ ...EMPTY_ROOM_TYPE_FORM, accommodation_id: residenceId });
@@ -319,6 +325,7 @@ export default function ResidenceDetailPage() {
   }
 
   function openEditTypeModal(rt: RoomType) {
+    if (!requireAuth()) return;
     setEditingType(rt);
     setTypeErrors({});
     setTypeForm({
@@ -377,6 +384,7 @@ export default function ResidenceDetailPage() {
   }
 
   async function saveType() {
+    if (!requireAuth()) return;
     // Noms déjà pris dans cet établissement (hors le type en cours de modification).
     const siblingNames = roomTypes
       .filter((rt) => rt.accommodation_id === residenceId && rt.id !== editingType?.id)

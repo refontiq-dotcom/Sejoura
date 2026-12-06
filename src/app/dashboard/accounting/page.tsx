@@ -1002,7 +1002,7 @@ export default function AccountingPage() {
   const [usersById, setUsersById] = useState<Record<string, string>>({});
   const [rolesById, setRolesById] = useState<Record<string, string>>({});
 
-  const { user, tenantId, plan } = useCurrentUser();
+  const { user, tenantId, plan, requireAuth } = useCurrentUser();
   const userId = user?.id || "";
 
   const [activeTab, setActiveTab] = useState<TabKey>("overview");
@@ -1705,6 +1705,7 @@ export default function AccountingPage() {
   // ============================================================================
 
   function openNewExpense() {
+    if (!requireAuth()) return;
     if (!requireAdvancedAccounting()) return;
     setEditingExpense(null);
     setExpenseForm({
@@ -1718,6 +1719,7 @@ export default function AccountingPage() {
   }
 
   function openEditExpense(exp: Expense) {
+    if (!requireAuth()) return;
     if (!requireAdvancedAccounting()) return;
     setEditingExpense(exp);
     setExpenseForm({
@@ -1731,6 +1733,7 @@ export default function AccountingPage() {
   }
 
   async function handleSaveExpense() {
+    if (!requireAuth()) return;
     if (!requireAdvancedAccounting()) return;
     if (!expenseForm.category) {
       toast.error("Choisissez une catégorie 📂");
@@ -1780,6 +1783,7 @@ export default function AccountingPage() {
   }
 
   async function handleDeletePayment() {
+    if (!requireAuth()) return;
     if (!deletingPayment) return;
     try {
       const supabase = createClient();
@@ -1827,6 +1831,7 @@ export default function AccountingPage() {
   }
 
   async function handleDeleteExpense() {
+    if (!requireAuth()) return;
     if (!requireAdvancedAccounting()) return;
     if (!deletingExpense) return;
     try {
@@ -1944,6 +1949,7 @@ export default function AccountingPage() {
 
   // Changement intelligent de statut facture
   function openInvoiceStatusChange(invoice: Invoice, newStatus: InvoiceStatus) {
+    if (!requireAuth()) return;
     if (!requireAdvancedAccounting()) return;
     // Vérifie que la transition est valide
     const validTransitions = VALID_INVOICE_TRANSITIONS[invoice.status];

@@ -217,7 +217,7 @@ export default function BookingsPage() {
   // Réservation dont une action (check-in/check-out) est en cours : permet de
   // désactiver le bouton principal et le menu pour éviter les doubles clics.
   const [actioningId, setActioningId] = useState<string>("");
-  const { user, tenantId, plan } = useCurrentUser();
+  const { user, tenantId, plan, requireAuth } = useCurrentUser();
   const userId = user?.id || "";
   const [portalUpsell, setPortalUpsell] = useState(false);
   const [portalLoading, setPortalLoading] = useState(false);
@@ -853,6 +853,7 @@ export default function BookingsPage() {
   }
 
   function openAddModal() {
+    if (!requireAuth("/dashboard/bookings?new=1")) return;
     const singleAccId = accommodations.length === 1 ? accommodations[0].id : "";
     // Si une seule résidence, la pré-sélectionner pour que la vérification
     // de disponibilité se déclenche automatiquement
@@ -894,6 +895,7 @@ export default function BookingsPage() {
   }
 
   async function handleSave() {
+    if (!requireAuth()) return;
     setError("");
     if (!formData.accommodation_id || !formData.room_id || !formData.check_in_date || !formData.check_out_date) {
       setError("Il manque des champs obligatoires ! Remplissez tout 📋");
@@ -1590,6 +1592,7 @@ export default function BookingsPage() {
   // Ouvre la modal de modification : pré-remplit les champs avec les valeurs
   // actuelles et charge les chambres de l'établissement concerné.
   function openEditModal(booking: Booking & { client?: Client; room?: Room; room_type?: RoomType }) {
+    if (!requireAuth()) return;
     setEditBooking(booking);
     setEditForm({
       check_in_date: booking.check_in_date,
@@ -1611,6 +1614,7 @@ export default function BookingsPage() {
 
   // Modifie la réservation (dates, chambre, prix) via la RPC update_booking.
   async function handleSaveEdit() {
+    if (!requireAuth()) return;
     if (!editBooking) return;
     const nights = calculateNights(editForm.check_in_date, editForm.check_out_date);
     if (nights <= 0) {

@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import { HomePage } from "@/components/home/home-page";
+import DashboardLayout from "@/app/dashboard/layout";
+import DashboardPage from "@/app/dashboard/page";
 
 export const metadata: Metadata = {
-  title: "Séjoura — Solution tout-en-un pour hôtels & résidences",
+  title: "Séjoura — Tableau de bord",
   description:
     "La gestion simple de vos résidences et hôtels. Zéro frais d'installation. Suivez vos paiements, vos équipes et votre caisse, jour après jour.",
   openGraph: {
-    title: "Séjoura — Solution tout-en-un pour hôtels & résidences",
+    title: "Séjoura — Tableau de bord",
     description:
       "La gestion simple de vos résidences et hôtels. Zéro frais d'installation.",
     type: "website",
@@ -15,12 +16,16 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Séjoura — Solution tout-en-un pour hôtels & résidences",
+    title: "Séjoura — Tableau de bord",
     description:
       "La gestion simple de vos résidences et hôtels. Zéro frais d'installation.",
   },
 };
 
 export default function Home() {
-  return <HomePage />;
+  return (
+    <DashboardLayout>
+      <DashboardPage />
+    </DashboardLayout>
+  );
 }
