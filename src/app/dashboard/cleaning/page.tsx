@@ -101,7 +101,7 @@ export default function CleaningPage() {
   const t = (translations[lang] ?? translations["fr"]).cleaning;
 
   const [loading, setLoading] = useState(true);
-  const { user, tenantId, plan } = useCurrentUser();
+  const { user, tenantId, plan, requireAuth } = useCurrentUser();
   const userId = user?.id || "";
   const isReadOnly = user?.role === "receptionniste" || user?.role === "admin_residence";
   const isAdmin = user?.role === "admin_residence";
@@ -987,7 +987,7 @@ export default function CleaningPage() {
                                     size="lg"
                                     loading={actionTaskId === task.id}
                                     disabled={actionTaskId !== null}
-                                    onClick={() => claim(task.id)}
+                                    onClick={() => { if (requireAuth()) claim(task.id); }}
                                   >
                                     <Hand className="w-4 h-4" /> {t.claimTask}
                                   </Button>
@@ -1000,7 +1000,7 @@ export default function CleaningPage() {
                                     size="lg"
                                     loading={actionTaskId === task.id}
                                     disabled={actionTaskId !== null}
-                                    onClick={() => complete(task.id)}
+                                    onClick={() => { if (requireAuth()) complete(task.id); }}
                                   >
                                      <CheckCircle2 className="w-4 h-4" /> {t.markCompleted}
                                   </Button>
@@ -1012,7 +1012,7 @@ export default function CleaningPage() {
                                           defaultValue=""
                                           onChange={(e) => {
                                             if (e.target.value) {
-                                              reassign(task.id, e.target.value);
+                                              if (requireAuth()) reassign(task.id, e.target.value);
                                               setReassignTaskId(null);
                                             }
                                           }}
@@ -1023,7 +1023,7 @@ export default function CleaningPage() {
                                           ))}
                                         </select>
                                       ) : (
-                                        <Button variant="outline" className="w-full" size="sm" onClick={() => setReassignTaskId(task.id)}>
+                                        <Button variant="outline" className="w-full" size="sm" onClick={() => { if (requireAuth()) setReassignTaskId(task.id); }}>
                                           <Users className="w-4 h-4" /> Réassigner
                                         </Button>
                                       )}
@@ -1043,7 +1043,7 @@ export default function CleaningPage() {
                                     size="lg"
                                     loading={actionTaskId === task.id}
                                     disabled={actionTaskId !== null}
-                                    onClick={() => reopen(task.id)}
+                                    onClick={() => { if (requireAuth()) reopen(task.id); }}
                                   >
                                      <RefreshCw className="w-4 h-4" /> {t.reopenTask}
                                   </Button>
