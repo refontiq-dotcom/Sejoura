@@ -44,7 +44,7 @@ function WaveIcon({ className = "" }: { className?: string }) {
 export default function SubscriptionPage() {
   const { fmt } = useCurrency();
   const [loading, setLoading] = useState(true);
-  const { tenantId } = useCurrentUser();
+  const { tenantId, requireAuth } = useCurrentUser();
   const [subscription, setSubscription] = useState<Subscription | null>(null);
   const [pendingRequest, setPendingRequest] = useState<{ plan: string } | null>(null);
   const [confirmPlan, setConfirmPlan] = useState<string | null>(null);
@@ -97,6 +97,7 @@ export default function SubscriptionPage() {
   }, [tenantId]);
 
   function openPayment(plan: string) {
+    if (!requireAuth()) return;
     setSenderPhone("");
     setPhoneError("");
     setPaymentStep(1);
@@ -112,6 +113,7 @@ export default function SubscriptionPage() {
 
   // Soumission du paiement : le statut passe en 'pending' (activation rapide).
   async function handleSubmitPayment() {
+    if (!requireAuth()) return;
     const digitsOnly = senderPhone.replace(/\D/g, "");
     if (!digitsOnly || digitsOnly.length < 8) {
       setPhoneError("Veuillez renseigner le numéro Wave ayant envoyé le paiement.");
