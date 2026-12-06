@@ -21,7 +21,7 @@ type TempAssignmentMap = Record<string, { accommodation_id: string; end_date: st
 
 export default function EmployeesPage() {
   const [loading, setLoading] = useState(true);
-  const { user, tenantId, plan } = useCurrentUser();
+  const { user, tenantId, plan, requireAuth } = useCurrentUser();
   const currentAdminId = user?.id || "";
   const [employees, setEmployees] = useState<User[]>([]);
   const [accommodations, setAccommodations] = useState<Accommodation[]>([]);
@@ -136,6 +136,7 @@ export default function EmployeesPage() {
   }
 
   async function handleSave() {
+    if (!requireAuth()) return;
     const name = formData.full_name.trim();
     const phone = normalizePhone(formData.phone.trim());
     if (!name || !phone) {
@@ -448,7 +449,7 @@ export default function EmployeesPage() {
           <h1 className="text-lg font-semibold text-slate-900 dark:text-white">Employés</h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">{employees.length} employé{employees.length > 1 ? "s" : ""}</p>
         </div>
-        <Button onClick={() => setModalOpen(true)}>
+        <Button onClick={() => { if (!requireAuth()) return; setModalOpen(true); }}>
           <UserPlus className="w-4 h-4" /> Ajouter
         </Button>
       </div>
@@ -547,7 +548,7 @@ export default function EmployeesPage() {
               <Users className="w-12 h-12 text-slate-300 dark:text-slate-600 mx-auto mb-4" />
               <h3 className="text-lg font-medium text-slate-900 dark:text-white mb-2">Aucun employé</h3>
               <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">Ajoutez votre premier employé</p>
-              <Button onClick={() => setModalOpen(true)}>
+              <Button onClick={() => { if (!requireAuth()) return; setModalOpen(true); }}>
                 <UserPlus className="w-4 h-4" /> Ajouter
               </Button>
             </>
