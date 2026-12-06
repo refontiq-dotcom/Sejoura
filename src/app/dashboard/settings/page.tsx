@@ -64,7 +64,7 @@ export default function SettingsPage() {
   const [logoError, setLogoError] = useState("");
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [tenant, setTenant] = useState<Tenant | null>(null);
-  const { user: contextUser } = useCurrentUser();
+  const { user: contextUser, requireAuth } = useCurrentUser();
   const [user, setUser] = useState<UserType | null>(null);
   const [activeSection, setActiveSection] = useState(() => {
     if (typeof window !== "undefined") {
@@ -310,6 +310,7 @@ export default function SettingsPage() {
   }, [tenant]);
 
   async function handleSaveCompany() {
+    if (!requireAuth()) return;
     if (!tenant) return;
     if (!companyForm.company_name?.trim()) {
       setFormError(t.companyNameRequired);
@@ -388,6 +389,7 @@ export default function SettingsPage() {
   }
 
   async function handleSaveAccount() {
+    if (!requireAuth()) return;
     setSaving(true);
     try {
       const supabase = createClient();
@@ -415,6 +417,7 @@ export default function SettingsPage() {
   }
 
   function handleSaveWhatsApp() {
+    if (!requireAuth()) return;
     if (!whatsappForm.apiToken || !whatsappForm.phoneId || !whatsappForm.webhookVerifyToken) {
       toast.error(t.requiredFields);
       return;
@@ -452,6 +455,7 @@ export default function SettingsPage() {
   }
 
   async function handleSavePassword() {
+    if (!requireAuth()) return;
     if (!passwordForm.currentPassword || passwordForm.currentPassword.length < 6) {
       toast.error(t.currentPasswordRequired);
       return;
@@ -527,6 +531,7 @@ export default function SettingsPage() {
   }, [activeAccommodation?.id, tenant?.guest_info]);
 
   async function handleSaveGuestInfo(info: GuestInfo) {
+    if (!requireAuth()) return;
     setPortalSaving(true);
     try {
       // Résidence active : le guest_info est enregistré POUR CETTE résidence.
