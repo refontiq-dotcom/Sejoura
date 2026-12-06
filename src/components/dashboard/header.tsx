@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback, useMemo, memo } from "react";
-import { Bell, Moon, Sun, Search,  Menu, Crown, Lightbulb, LogOut, Settings, CreditCard, Building2, ChevronDown, Check, HelpCircle, Bug, Wand2, MoreVertical, Volume2, VolumeX, Wifi, WifiOff, Languages, CalendarCheck, DoorOpen, User, Loader2 } from "lucide-react";
+import { Bell, Moon, Sun, Search,  Menu, Crown, Lightbulb, LogOut, Settings, CreditCard, Building2, ChevronDown, Check, HelpCircle, Bug, Wand2, MoreVertical, Volume2, VolumeX, Wifi, WifiOff, Languages, CalendarCheck, DoorOpen, User, Users, Loader2 } from "lucide-react";
 import { useTheme } from "@/components/providers/theme-provider";
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
@@ -30,6 +30,8 @@ interface HeaderProps {
   scrolled?: boolean;
   tenantId?: string;
   onOpenOnboarding?: () => void;
+  isVisitor?: boolean;
+  onRequireAuth?: (next?: string) => void;
 }
 
 type SearchResult = {
@@ -193,7 +195,7 @@ function ResidenceSwitcher() {
   );
 }
 
-function HeaderImpl({ title, subtitle, onMenuClick, userName, userRole, userEmail, avatarUrl, companyName, plan, scrolled = false, tenantId = "", onOpenOnboarding }: HeaderProps) {
+function HeaderImpl({ title, subtitle, onMenuClick, userName, userRole, userEmail, avatarUrl, companyName, plan, scrolled = false, tenantId = "", onOpenOnboarding, isVisitor = false, onRequireAuth }: HeaderProps) {
   const { theme, toggleTheme } = useTheme();
   const { lang, setLang } = useLanguage();
   const t = translations[lang].header;
@@ -755,7 +757,7 @@ function HeaderImpl({ title, subtitle, onMenuClick, userName, userRole, userEmai
                   </div>
                   <div className="mt-3">
                     <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[var(--primary-color,#0C1C33)] text-white text-[10px] font-semibold">
-                      {ROLE_LABELS(lang)[userRole || ""] || userRole?.replace("_", " ").toUpperCase() || "MEMBRE"}
+                      {isVisitor ? "Visiteur" : (ROLE_LABELS(lang)[userRole || ""] || userRole?.replace("_", " ").toUpperCase() || "MEMBRE")}
                     </span>
                   </div>
                   <p className="mt-3 flex items-center gap-1.5 text-[11px] text-[var(--muted-foreground)]">
@@ -770,7 +772,7 @@ function HeaderImpl({ title, subtitle, onMenuClick, userName, userRole, userEmai
                 {/* Section 2 : Plan actuel + liens Paramètres / Abonnement
                     (réservée à l'administrateur — les employés ne doivent pas
                     voir l'abonnement) */}
-                {isAdminRole && (
+                {!isVisitor && isAdminRole && (
                   <div className="border-t border-[var(--border)] p-2.5 space-y-1">
                     <div className="flex items-center gap-2 px-2.5 py-2 rounded-lg bg-[var(--muted)]">
                       <div className="w-7 h-7 rounded-md bg-[var(--primary-color,#0C1C33)] flex items-center justify-center flex-shrink-0">
@@ -813,11 +815,11 @@ function HeaderImpl({ title, subtitle, onMenuClick, userName, userRole, userEmai
                 {/* Section 3 : Déconnexion */}
                 <div className="border-t border-[var(--border)] p-1.5">
                   <button
-                    onClick={handleLogout}
+                    onClick={isVisitor ? () => onRequireAuth?.("/") : handleLogout}
                     className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-600 transition-colors"
                   >
-                    <LogOut className="w-3.5 h-3.5" />
-                    {t.logout}
+                    {isVisitor ? <Users className="w-3.5 h-3.5" /> : <LogOut className="w-3.5 h-3.5" />}
+                    {isVisitor ? "Se connecter" : t.logout}
                   </button>
                 </div>
               </div>
