@@ -27,6 +27,10 @@ export type CurrentUserContextValue = {
   plan: string;
   /** true tant que le layout charge encore la session/l'utilisateur */
   loading: boolean;
+  /** Visiteur anonyme en mode découverte. */
+  isVisitor: boolean;
+  /** Ouvre le modal d’authentification si une action exige un compte. */
+  requireAuth: (next?: string) => boolean;
 };
 
 const CurrentUserContext = createContext<CurrentUserContextValue | undefined>(undefined);
