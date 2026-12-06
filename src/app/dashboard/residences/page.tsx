@@ -239,8 +239,43 @@ export default function ResidencesPage() {
     setSaving(true);
     try {
       const supabase = createClient();
-      // tenantId vient désormais du contexte partagé.
-      if (!tenantId) return;
+      // Un nouveau compte peut être authentifié avant que son espace (tenant)
+      // soit provisionné. Dans ce cas, l'API d'inscription crée de façon
+      // idempotente le tenant, l'abonnement, le profil et le premier établissement.
+      if (!tenantId && !editingResidence) {
+        const fullName = user?.full_name?.trim();
+        if (!fullName) {
+          throw new Error("Votre profil est incomplet. Déconnectez-vous puis reconnectez-vous pour reprendre la configuration.");
+        }
+
+        const registrationResponse = await fetch("/api/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            fullName,
+            residenceName: formData.name.trim(),
+            residenceType: formData.accommodation_type,
+            residenceLocation: [formData.address.trim(), formData.city.trim()].filter(Boolean).join(", ") || "À renseigner",
+            country: formData.country,
+            phone: formData.contact_phone.trim(),
+            plan: plan || "free",
+          }),
+        });
+        const registrationResult = await registrationResponse.json().catch(() => ({}));
+        if (!registrationResponse.ok || !registrationResult.success || !registrationResult.accommodationId) {
+          throw new Error(registrationResult.error || "La création de votre espace a échoué. Vérifiez votre connexion puis réessayez.");
+        }
+
+        setModalOpen(false);
+        toast.success("Votre espace et votre premier établissement sont créés.");
+        // Recharger la session et le contexte partagé pour récupérer le tenant
+        // fraîchement créé avant d'ouvrir l'assistant de configuration.
+        window.location.assign(`/dashboard/residences?setup=${registrationResult.accommodationId}`);
+        return;
+      }
+      if (!tenantId) {
+        throw new Error("Votre espace de gestion n'est pas encore prêt. Actualisez la page et réessayez.");
+      }
 
       const payload = {
         name: formData.name,
