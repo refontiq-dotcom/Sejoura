@@ -101,11 +101,19 @@ function SidebarImpl({ userRole, userName, companyName, companyLogo = null, them
     }
   }
 
+  // Toute identité qui n'est pas explicitement un compte employé correspond
+  // à l'espace administrateur du SaaS. Cela évite qu'un rôle provisoire ou
+  // une ancienne métadonnée "client" masque les modules au premier accès.
+  const navigationRole =
+    userRole === "receptionniste" || userRole === "menagere"
+      ? userRole
+      : "admin_residence";
+
   const filteredItems = useMemo(
     () => navItems
-      .filter((item) => !item.roles || item.roles.includes(userRole))
+      .filter((item) => !item.roles || item.roles.includes(navigationRole))
       .map((item) => ({ ...item, label: t.navItems[item.translationIndex]?.label ?? "" })),
-    [userRole, t.navItems]
+    [navigationRole, t.navItems]
   );
 
   return (
