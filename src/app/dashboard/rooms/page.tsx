@@ -8,6 +8,7 @@ import { useCurrency } from "@/hooks/use-currency";
 import { BedDouble, Filter, Building2, Search, RefreshCw, ChevronDown, Loader2 } from "lucide-react";
 import { RoomsSkeleton } from "@/components/ui/skeletons";
 import { ContextualHelpGroup } from "@/components/dashboard/contextual-help";
+import { useCurrentUser } from "@/contexts/current-user-context";
 
 interface RoomWithType {
   id: string;
@@ -40,6 +41,7 @@ const STATUS_LABELS_EN: Record<string, string> = {
 export default function RoomsPage() {
   const { lang } = useLanguage();
   const { fmt } = useCurrency();
+  const { requireAuth } = useCurrentUser();
 
   const [loading, setLoading] = useState(true);
   const [rooms, setRooms] = useState<RoomWithType[]>([]);
@@ -140,6 +142,7 @@ export default function RoomsPage() {
   }
 
   async function updateRoomStatus(roomId: string, status: string) {
+    if (!requireAuth()) return;
     setUpdatingStatusId(roomId);
     try {
       const supabase = createClient();
