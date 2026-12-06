@@ -579,14 +579,14 @@ function HeaderImpl({ title, subtitle, onMenuClick, userName, userRole, userEmai
                   </button>
                 )}
                 <button
-                  onClick={() => { setHelpOpen(false); setIdeaCategory("bug_report"); setIdeaModalOpen(true); }}
+                  onClick={() => { setHelpOpen(false); if (isVisitor) { onRequireAuth?.("/dashboard/suggestions"); return; } setIdeaCategory("bug_report"); setIdeaModalOpen(true); }}
                   className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[var(--foreground)] hover:bg-[var(--muted-hover)] transition-colors"
                 >
                    <Bug className="w-3.5 h-3.5 text-[var(--muted-foreground)]" />
                    {t.reportProblem}
                  </button>
                 <button
-                  onClick={() => { setHelpOpen(false); setIdeaCategory("new_feature"); setIdeaModalOpen(true); }}
+                  onClick={() => { setHelpOpen(false); if (isVisitor) { onRequireAuth?.("/dashboard/suggestions"); return; } setIdeaCategory("new_feature"); setIdeaModalOpen(true); }}
                   className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[var(--foreground)] hover:bg-[var(--muted-hover)] transition-colors"
                 >
                    <Wand2 className="w-3.5 h-3.5 text-[var(--muted-foreground)]" />
