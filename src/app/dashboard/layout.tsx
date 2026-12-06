@@ -298,7 +298,14 @@ export default function DashboardLayout({
           const provisionalUser = {
             id: "",
             auth_user_id: session.user.id,
-            role: (metadataRole || (isEmployeeEmail ? "receptionniste" : "admin_residence")) as User["role"],
+            // Les métadonnées Auth ne peuvent pas attribuer un rôle métier.
+            // Seuls les comptes employés explicitement identifiés gardent leur rôle;
+            // toute inscription publique provisoire est un administrateur.
+            role: (metadataRole === "menagere"
+              ? "menagere"
+              : isEmployeeIdentity
+                ? "receptionniste"
+                : "admin_residence") as User["role"],
             full_name: session.user.user_metadata?.full_name || "",
             phone: "",
             email: session.user.email || "",
