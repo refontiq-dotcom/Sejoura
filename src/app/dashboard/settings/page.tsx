@@ -531,7 +531,7 @@ export default function SettingsPage() {
   }, [activeAccommodation?.id, tenant?.guest_info]);
 
   async function handleSaveGuestInfo(info: GuestInfo) {
-    if (!requireAuth()) return;
+    if (!requireAuth()) return false;
     setPortalSaving(true);
     try {
       // Résidence active : le guest_info est enregistré POUR CETTE résidence.
