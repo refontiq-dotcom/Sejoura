@@ -23,7 +23,7 @@ export default function ResidencesPage() {
   const searchParams = useSearchParams();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const { user, tenantId, plan } = useCurrentUser();
+  const { user, tenantId, plan, requireAuth } = useCurrentUser();
   const { fmt } = useCurrency();
   const isReadOnly = user?.role === "receptionniste";
   const [residences, setResidences] = useState<Accommodation[]>([]);
@@ -137,6 +137,7 @@ export default function ResidencesPage() {
   }
 
   async function openAddModal() {
+    if (!requireAuth("/dashboard/residences?add=1")) return;
     if (isReadOnly) return;
     const limits = plan ? getPlanLimits(plan) : null;
     if (limits?.maxAccommodations != null && residences.length >= limits.maxAccommodations) {
@@ -184,6 +185,7 @@ export default function ResidencesPage() {
   }
 
   function openEditModal(acc: Accommodation) {
+    if (!requireAuth()) return;
     setEditingResidence(acc);
     setFormData({
       name: acc.name,
@@ -223,6 +225,7 @@ export default function ResidencesPage() {
   }
 
   async function handleSave() {
+    if (!requireAuth()) return;
     if (!formData.name) {
       toast.error("Le nom de l'établissement est requis.");
       return;
