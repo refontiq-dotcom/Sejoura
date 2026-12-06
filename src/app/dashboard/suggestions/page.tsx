@@ -71,7 +71,7 @@ export default function SuggestionsPage() {
 
   const [ideas, setIdeas] = useState<EnrichedIdea[]>([]);
   const [loading, setLoading] = useState(true);
-  const { user, tenantId } = useCurrentUser();
+  const { user, tenantId, requireAuth } = useCurrentUser();
   const myUserId = user?.id || "";
   const [votedIds, setVotedIds] = useState<Set<string>>(new Set());
   const [syncingVotes, setSyncingVotes] = useState<Set<string>>(new Set());
@@ -144,6 +144,7 @@ export default function SuggestionsPage() {
   // VOTE AVEC MISE À JOUR OPTIMISTE
   // ==========================================================================
   async function toggleVote(idea: EnrichedIdea) {
+    if (!requireAuth()) return;
     if (!myUserId) {
       toast.error("Reconnectez-vous pour voter 🔐");
       return;
@@ -264,6 +265,7 @@ export default function SuggestionsPage() {
   }
 
   async function handleSubmit() {
+    if (!requireAuth()) return;
     const trimmedTitle = title.trim();
     const trimmedDescription = description.trim();
     if (trimmedTitle.length < 3) {
