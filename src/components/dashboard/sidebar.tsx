@@ -11,7 +11,6 @@ import {
   Users,
   Settings,
   LogOut,
-  Users,
   PanelLeftClose,
   PanelLeftOpen,
   ClipboardList,
