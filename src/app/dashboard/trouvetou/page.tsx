@@ -719,7 +719,7 @@ function TrouvetouDashboardPage() {
   const [plan, setPlan]                 = useState<string>("standard");
   const [isEnterprisePlan, setIsEnterprisePlan] = useState<boolean>(false);
   const [isExpressEligiblePlan, setIsEssentielPlan]   = useState<boolean>(false);
-  const { tenantId } = useCurrentUser();
+  const { tenantId, requireAuth } = useCurrentUser();
   const [accommodations, setAccommodations] = useState<Accommodation[]>([]);
   const [types, setTypes]               = useState<RoomTypeListing[]>([]);
   const [metrics, setMetrics]           = useState({ totalTrouvetouBookings: 0, totalTrouvetouRevenue: 0 });
@@ -788,6 +788,7 @@ function TrouvetouDashboardPage() {
   }
 
   async function handleToggleListed(type: RoomTypeListing) {
+    if (!requireAuth()) return;
     setSavingTypeId(type.id);
     const newListed = !type.is_listed_on_trouvetou;
     try {
@@ -831,6 +832,7 @@ function TrouvetouDashboardPage() {
 
   // ── Boost Permanent (ENTREPRISE) ────────────────────────────────────────────
   async function handleTogglePermanentBoost(acc: Accommodation) {
+    if (!requireAuth()) return;
     if (!isEnterprisePlan) {
       toast.error("Le Boost Permanent est réservé à la formule Entreprise 💎");
       return;
