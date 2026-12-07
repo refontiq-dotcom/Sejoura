@@ -1,8 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getPlanPrice } from "@/lib/subscription-plans";
-import { formatFCFA } from "@/lib/utils";
 
 // ──────────────────────────────────────────────────────────────────────────────
 // POST /api/v1/enterprise/boost
@@ -45,23 +43,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Accès non autorisé." }, { status: 403 });
     }
 
-    // Vérification plan côté API (double-sécurité avec le trigger SQL)
-    const { data: subscription } = await admin
-      .from("subscriptions")
-      .select("plan")
-      .eq("tenant_id", tenantId)
-      .maybeSingle();
-
-    const plan = subscription?.plan ?? "";
-    const isEnterprise = plan === "entreprise" || plan === "enterprise";
-
-    if (!isEnterprise) {
-      return NextResponse.json(
-        { error: `Le Boost Permanent Trouvetou est réservé à la formule Entreprise (${formatFCFA(getPlanPrice("entreprise"))}/mois)` },
-        { status: 403 }
-      );
-    }
-
+    // Le Boost Permanent est disponible sans condition de forfait.
     // Mise à jour : is_permanently_boosted (nouveau champ)
     // Le trigger SQL vérifie également le plan avant d'accepter.
     // On ne touche PAS à boost_expires_at — le boost Entreprise n'expire pas.
