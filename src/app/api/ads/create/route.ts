@@ -53,14 +53,8 @@ export async function POST(request: Request) {
     );
   }
 
-  // Le tarif dépend du forfait (remise Entreprise sur les publicités).
-  const { data: subscription } = await admin
-    .from("subscriptions")
-    .select("plan")
-    .eq("tenant_id", userData.tenant_id)
-    .maybeSingle();
-
-  const amount = getAdCampaignPrice(durationDays, subscription?.plan);
+  // Le tarif publicitaire est indépendant de tout forfait.
+  const amount = getAdCampaignPrice(durationDays);
 
   const { data: ad, error } = await admin
     .from("advertisements")
