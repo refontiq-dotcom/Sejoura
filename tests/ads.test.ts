@@ -21,27 +21,18 @@ describe("ads pricing", () => {
     expect(getAdCampaignPrice(1)).toBe(0);
   });
 
-  it("applique -50 % au forfait Entreprise, tarif plein pour les autres", () => {
-    expect(AD_ENTERPRISE_DISCOUNT).toBe(0.5);
-    expect(getAdDiscountRate("entreprise")).toBe(0.5);
-    expect(getAdDiscountRate("enterprise")).toBe(0.5);
-    expect(getAdDiscountRate("essentiel")).toBe(0);
-    expect(getAdDiscountRate("croissance")).toBe(0);
-    expect(getAdDiscountRate("free")).toBe(0);
-    expect(getAdDiscountRate(null)).toBe(0);
-
-    expect(getAdCampaignPrice(3, "entreprise")).toBe(7_500);
-    expect(getAdCampaignPrice(7, "entreprise")).toBe(15_000);
-    expect(getAdCampaignPrice(14, "entreprise")).toBe(27_500);
-    expect(getAdCampaignPrice(30, "entreprise")).toBe(47_500);
-
-    expect(getAdCampaignPrice(3, "essentiel")).toBe(15_000);
-    expect(getAdCampaignPrice(3, "free")).toBe(15_000);
+  it("n'applique plus de remise liée à un forfait", () => {
+    expect(AD_ENTERPRISE_DISCOUNT).toBe(0);
+    for (const plan of ["entreprise", "enterprise", "essentiel", "croissance", "free", null]) {
+      expect(getAdDiscountRate(plan)).toBe(0);
+      expect(getAdCampaignPrice(3, plan)).toBe(15_000);
+      expect(getAdCampaignPrice(7, plan)).toBe(30_000);
+    }
     expect(getAdCampaignPrice(1, "entreprise")).toBe(0);
   });
 
   it("expose les montants acceptables pour la validation du paiement", () => {
-    expect(getValidAdCampaignAmounts(7)).toEqual([30_000, 15_000]);
+    expect(getValidAdCampaignAmounts(7)).toEqual([30_000]);
     expect(getValidAdCampaignAmounts(1)).toEqual([]);
   });
 
