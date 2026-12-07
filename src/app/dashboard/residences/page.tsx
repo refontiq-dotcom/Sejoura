@@ -236,7 +236,7 @@ export default function ResidencesPage() {
       const supabase = createClient();
       // Un nouveau compte peut être authentifié avant que son espace (tenant)
       // soit provisionné. Dans ce cas, l'API d'inscription crée de façon
-      // idempotente le tenant, l'abonnement, le profil et le premier établissement.
+      // idempotente le tenant, le profil et le premier établissement.
       if (!tenantId && !editingResidence) {
         const fullName = user?.full_name?.trim();
         if (!fullName) {
