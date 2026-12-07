@@ -892,7 +892,7 @@ export default function DashboardPage() {
         // Fenêtre de 12 mois glissants pour le graphique des recettes
         const twelveMonthsAgo = toLocalISODate(new Date(now.getFullYear(), now.getMonth() - 11, 1));
 
-        // Les requêtes principales (subscriptions, bookings du jour, payments,
+        // Les requêtes principales (bookings du jour, payments,
         // cleaning_tasks, accommodations) sont déjà parallélisées. On y ajoute
         // les surcoûts « dépassement » et « réservations en ligne » qui étaient
         // jusqu'ici en 2 awaits séquentiels (donc 2 RTT supplémentaires). Les
@@ -1247,7 +1247,7 @@ export default function DashboardPage() {
         // Après l'étape 2 (onboarding), les données créées par service_role
         // peuvent prendre du temps à être visibles côté client via RLS.
         // Au lieu de bloquer l'utilisateur sur un écran d'erreur, on continue
-        // avec les données par défaut (tableaux vides, plan "free").
+        // avec les données par défaut (tableaux vides).
         const normalizedError = normalizeUnknownError(err);
         console.error("loadDashboardData error:", normalizedError, err);
         // Ne pas setError(true) : le dashboard affiche quand même les KPIs à zéro
