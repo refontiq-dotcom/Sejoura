@@ -380,7 +380,7 @@ export default function DashboardLayout({
         }
 
         if (userData.tenant_id) {
-          // Fan-out parallèle : tenant, abonnement, résidences et statut
+          // Fan-out parallèle : tenant, résidences et statut
           // d'onboarding sont indépendants. Avant, ils étaient enchaînés
           // séquentiellement et bloquaient le premier paint (≈ 4 RTT).
           const [tenantRes, accsRes, serverNeedsOnboarding] = await Promise.all([
