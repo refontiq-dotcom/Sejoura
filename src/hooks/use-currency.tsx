@@ -13,7 +13,7 @@ const STORAGE_KEY = "sejoura-currency";
 
 const DEFAULT_CURRENCY: CurrencyInfo = { code: "XOF", symbol: "FCFA" };
 
-function resolveCurrency(value?: Partial<CurrencyInfo> | null): CurrencyInfo {
+export function resolveCurrency(value?: Partial<CurrencyInfo> | null): CurrencyInfo {
   const code = typeof value?.code === "string" ? value.code.trim().toUpperCase() : "";
   try {
     getRate(code);
