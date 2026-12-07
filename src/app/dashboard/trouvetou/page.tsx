@@ -37,7 +37,6 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useCurrency } from "@/hooks/use-currency";
-import { getPlanPrice } from "@/lib/subscription-plans";
 import { useCurrentUser } from "@/contexts/current-user-context";
 import { TrouvetouAdsPanel } from "@/components/dashboard/trouvetou-ads-panel";
 import { trackStep } from "@/lib/onboarding";
@@ -716,9 +715,8 @@ function TrouvetouDashboardPage() {
   const activeTab = searchParams.get("tab") === "ads" ? "ads" : "vitrine";
   const [loading, setLoading]           = useState(true);
   const [savingTypeId, setSavingTypeId] = useState<string | null>(null);
-  const [plan, setPlan]                 = useState<string>("standard");
-  const [isEnterprisePlan, setIsEnterprisePlan] = useState<boolean>(false);
-  const [isExpressEligiblePlan, setIsEssentielPlan]   = useState<boolean>(false);
+  const isEnterprisePlan = true;
+  const isExpressEligiblePlan = true;
   const { tenantId, requireAuth } = useCurrentUser();
   const [accommodations, setAccommodations] = useState<Accommodation[]>([]);
   const [types, setTypes]               = useState<RoomTypeListing[]>([]);
@@ -770,9 +768,6 @@ function TrouvetouDashboardPage() {
       const data = await res.json();
 
       if (res.ok) {
-        setPlan(data.plan);
-        setIsEnterprisePlan(data.isEnterprisePlan);
-        setIsEssentielPlan(data.isExpressEligiblePlan);
         setAccommodations(data.accommodations || []);
         setTypes(data.types || []);
         setMetrics(data.metrics || { totalTrouvetouBookings: 0, totalTrouvetouRevenue: 0 });
@@ -833,10 +828,6 @@ function TrouvetouDashboardPage() {
   // ── Boost Permanent (ENTREPRISE) ────────────────────────────────────────────
   async function handleTogglePermanentBoost(acc: Accommodation) {
     if (!requireAuth()) return;
-    if (!isEnterprisePlan) {
-      toast.error("Le Boost Permanent est réservé à la formule Entreprise 💎");
-      return;
-    }
     setBoostSavingId(acc.id);
     const newBoost = !acc.is_permanently_boosted;
     try {
