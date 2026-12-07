@@ -48,8 +48,6 @@ export default function DashboardLayout({
   const [companyLogo, setCompanyLogo] = useState<string | null>(null);
   const [themeColor, setThemeColor] = useState<string | null>(null);
   const [primaryColor, setPrimaryColor] = useState<string>("");
-  const [plan, setPlan] = useState("standard");
-  const [monthlyPrice, setMonthlyPrice] = useState(0);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
     if (typeof window !== "undefined") {
       return window.innerWidth < MOBILE_BREAKPOINT;
@@ -350,7 +348,6 @@ export default function DashboardLayout({
             "/dashboard/employees",
             "/dashboard/hr",
             "/dashboard/settings",
-            "/dashboard/subscription",
             // /dashboard/residences (liste), /dashboard/residences/[id] (détail avec chambres),
             // /dashboard/shift, /dashboard/cleaning, /dashboard/bookings sont autorisés
           ];
@@ -386,16 +383,11 @@ export default function DashboardLayout({
           // Fan-out parallèle : tenant, abonnement, résidences et statut
           // d'onboarding sont indépendants. Avant, ils étaient enchaînés
           // séquentiellement et bloquaient le premier paint (≈ 4 RTT).
-          const [tenantRes, subRes, accsRes, serverNeedsOnboarding] = await Promise.all([
+          const [tenantRes, accsRes, serverNeedsOnboarding] = await Promise.all([
             supabase
               .from("tenants")
               .select("company_name, logo_url, theme_color, primary_color")
               .eq("id", userData.tenant_id)
-              .maybeSingle(),
-            supabase
-              .from("subscriptions")
-              .select("plan, monthly_price")
-              .eq("tenant_id", userData.tenant_id)
               .maybeSingle(),
             supabase
               .from("accommodations")
@@ -417,11 +409,6 @@ export default function DashboardLayout({
             } else {
               setThemeColor(null);
             }
-          }
-
-          if (subRes.data) {
-            setPlan(subRes.data.plan);
-            setMonthlyPrice(subRes.data.monthly_price || 0);
           }
 
           setNeedsOnboarding(serverNeedsOnboarding);
@@ -700,8 +687,6 @@ export default function DashboardLayout({
               avatarUrl={isVisitor ? undefined : user.avatar_url}
               lastLogin={isVisitor ? undefined : user.last_login_at}
               companyName={companyName}
-              plan={plan}
-              monthlyPrice={monthlyPrice}
               scrolled={headerScrolled}
               tenantId={isVisitor ? visitorTenantId : user.tenant_id ?? ""}
               isVisitor={isVisitor}
