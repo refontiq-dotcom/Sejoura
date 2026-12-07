@@ -250,9 +250,6 @@ export async function GET(request: Request) {
     });
 
     return NextResponse.json({
-      plan,
-      isEnterprisePlan,
-      isExpressEligiblePlan,
       metrics: {
         totalTrouvetouBookings,
         totalTrouvetouRevenue,
