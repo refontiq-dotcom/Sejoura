@@ -2,7 +2,7 @@
 // SÉJOURA — Utilitaires globaux
 // ============================================================================
 
-import { canAccessFeature, getPlanLimits as getNormalizedPlanLimits, getPlanPrice as getNormalizedPlanPrice, normalizePlan } from "@/lib/subscription-plans";
+import { canAccessFeature, getPlanLimits as getNormalizedPlanLimits, getPlanPrice as getNormalizedPlanPrice } from "@/lib/subscription-plans";
 import { formatPrice } from "@/lib/currencyConverter";
 import { type Lang } from "./translations";
 
@@ -245,7 +245,7 @@ export function getRoleLabel(role: string, lang: Lang = "fr"): string {
 }
 
 /**
- * Retourne le libellé d'un plan d'abonnement
+ * Retourne le libellé d'accès à Séjoura
  */
 export function getPlanLabel(_plan: string, lang: Lang = "fr"): string {
   return lang === "fr" ? "Accès complet" : "Full access";
@@ -419,14 +419,14 @@ export function getRoomStatusChartColor(status: string): string {
 }
 
 /**
- * Retourne le prix mensuel d'un plan en FCFA
+ * Retourne le prix mensuel d'un forfait (toujours nul : forfaits supprimés)
  */
 export function getPlanPrice(plan: string): number {
   return getNormalizedPlanPrice(plan);
 }
 
 /**
- * Retourne les limites d'un plan
+ * Retourne les limites d'usage (illimitées)
  */
 export function getPlanLimits(plan: string): {
   maxAccommodations: number | null;
