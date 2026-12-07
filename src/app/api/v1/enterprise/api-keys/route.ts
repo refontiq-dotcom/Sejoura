@@ -37,16 +37,6 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Accès refusé à cet établissement." }, { status: 403 });
     }
 
-    const { data: subscription } = await admin
-      .from("subscriptions")
-      .select("plan")
-      .eq("tenant_id", tenantId)
-      .maybeSingle();
-
-    if (!subscription || subscription.plan !== "entreprise") {
-      return NextResponse.json({ error: "Les clés API sont réservées à la formule Entreprise" }, { status: 403 });
-    }
-
     const apiKey = crypto.randomBytes(24).toString("hex");
     const { data, error } = await admin.from("external_api_keys").insert({
       tenant_id: tenantId,
