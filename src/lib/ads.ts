@@ -1,5 +1,3 @@
-import { normalizePlan } from "@/lib/subscription-plans";
-
 export type AdStatus = "draft" | "pending_payment" | "active" | "expired" | "rejected";
 
 export type AdAudience = "all" | "tourists" | "locals" | "business";
@@ -37,9 +35,9 @@ export const AD_AUDIENCE_OPTIONS: { value: AdAudience; label: string; hint: stri
   { value: "business", label: "Voyageurs d'affaires", hint: "Déplacements professionnels" },
 ];
 
-/** Taux de remise publicité appliqué au forfait (0 = tarif plein). */
-export function getAdDiscountRate(plan?: string | null): number {
-  return normalizePlan(plan) === "entreprise" ? AD_ENTERPRISE_DISCOUNT : 0;
+/** Les tarifs publicitaires ne dépendent plus d'un forfait. */
+export function getAdDiscountRate(_plan?: string | null): number {
+  return 0;
 }
 
 /**
