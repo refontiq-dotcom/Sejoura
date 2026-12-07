@@ -9,7 +9,7 @@ import { Modal } from "@/components/ui/modal";
 import { Input } from "@/components/ui/input";
 import { createClient } from "@/lib/supabase/client";
 import { EmployeesSkeleton } from "@/components/ui/skeletons";
-import { getRoleLabel, getPlanLimits, canAccessPlanFeature, formatDate, isValidPhone, normalizePhone, getInitials } from "@/lib/utils";
+import { getRoleLabel, canAccessPlanFeature, formatDate, isValidPhone, normalizePhone, getInitials } from "@/lib/utils";
 import { useCurrentUser } from "@/contexts/current-user-context";
 import { Users, Phone, Trash2, CheckCircle2, UserPlus, Search, Copy, Share2, Check, Ban, ShieldCheck, MessageSquare, Building2, ArrowLeftRight, CalendarDays, History, MoreHorizontal, IdCard } from "lucide-react";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
@@ -402,11 +402,9 @@ export default function EmployeesPage() {
     }
   }
 
-  const limits = getPlanLimits(plan);
   const adminCount = employees.filter((e) => e.role === "admin_residence").length;
   const recepCount = employees.filter((e) => e.role === "receptionniste").length;
   const menagereCount = employees.filter((e) => e.role === "menagere").length;
-  const formatLimit = (limit: number | null) => (limit === null ? "∞" : String(limit));
 
   const filteredEmployees = employees.filter((emp) => {
     if (filterRole !== "all" && emp.role !== filterRole) return false;
@@ -454,13 +452,13 @@ export default function EmployeesPage() {
         </Button>
       </div>
 
-      {/* Limites du plan */}
+      {/* Effectifs */}
       <div className="grid grid-cols-3 gap-2 sm:gap-4">
         <Card className="p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-[10px] sm:text-xs text-slate-400 dark:text-slate-500">Admins</p>
-              <p className="text-base sm:text-xl font-bold text-slate-900 dark:text-white">{adminCount} / {formatLimit(limits.maxAdmins)}</p>
+              <p className="text-base sm:text-xl font-bold text-slate-900 dark:text-white">{adminCount}</p>
             </div>
             <Users className="w-5 h-5 text-[var(--primary-color,#0C1C33)]" />
           </div>
@@ -469,7 +467,7 @@ export default function EmployeesPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-[10px] sm:text-xs text-slate-400 dark:text-slate-500">Réceptionnistes</p>
-              <p className="text-base sm:text-xl font-bold text-slate-900 dark:text-white">{recepCount} / {formatLimit(limits.maxReceptionnists)}</p>
+              <p className="text-base sm:text-xl font-bold text-slate-900 dark:text-white">{recepCount}</p>
             </div>
             <Users className="w-5 h-5 text-[var(--primary-color,#0C1C33)]" />
           </div>
@@ -480,7 +478,6 @@ export default function EmployeesPage() {
               <p className="text-[10px] sm:text-xs text-slate-400 dark:text-slate-500">Ménagères</p>
               <p className="text-base sm:text-xl font-bold text-slate-900 dark:text-white">
                 {menagereCount}
-                {limits.hasCleaningModule ? ` / ${formatLimit(limits.maxReceptionnists)}` : ""}
               </p>
             </div>
             <Users className="w-5 h-5 text-[var(--primary-color,#0C1C33)]" />
@@ -855,7 +852,7 @@ export default function EmployeesPage() {
               className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
             >
               <option value="receptionniste">Réceptionniste</option>
-              <option value="menagere" disabled={!limits.hasCleaningModule}>
+              <option value="menagere">
                 Ménagère
               </option>
             </select>
