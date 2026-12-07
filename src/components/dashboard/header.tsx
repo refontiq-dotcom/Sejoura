@@ -11,7 +11,6 @@ import { useNotifications, type NotificationItem } from "@/contexts/notification
 import { translations, type Lang } from "@/lib/translations";
 import { LOGIN_ROUTE, EMPLOYEE_LOGIN_ROUTE } from "@/lib/routes";
 import { useAccommodation } from "@/hooks/use-accommodation";
-import { getPlanLabel } from "@/lib/utils";
 import { IdeaSubmissionModal } from "@/components/dashboard/idea-box";
 import type { FeatureRequestCategory } from "@/types/database";
 
@@ -25,8 +24,6 @@ interface HeaderProps {
   avatarUrl?: string | null;
   lastLogin?: string | null;
   companyName?: string;
-  plan?: string;
-  monthlyPrice?: number;
   scrolled?: boolean;
   tenantId?: string;
   onOpenOnboarding?: () => void;
@@ -195,7 +192,7 @@ function ResidenceSwitcher() {
   );
 }
 
-function HeaderImpl({ title, subtitle, onMenuClick, userName, userRole, userEmail, avatarUrl, companyName, plan, scrolled = false, tenantId = "", onOpenOnboarding, isVisitor = false, onRequireAuth }: HeaderProps) {
+function HeaderImpl({ title, subtitle, onMenuClick, userName, userRole, userEmail, avatarUrl, companyName, scrolled = false, tenantId = "", onOpenOnboarding, isVisitor = false, onRequireAuth }: HeaderProps) {
   const { theme, toggleTheme } = useTheme();
   const { lang, setLang } = useLanguage();
   const t = translations[lang].header;
@@ -216,7 +213,6 @@ function HeaderImpl({ title, subtitle, onMenuClick, userName, userRole, userEmai
   const profileRef = useRef<HTMLDivElement>(null);
   const helpRef = useRef<HTMLDivElement>(null);
   const moreMenuRef = useRef<HTMLDivElement>(null);
-  const planLabel = getPlanLabel(plan || "free");
   const isAdminRole = userRole === "admin_residence" || userRole === "super_admin";
   const { activeAccommodation, accommodations } = useAccommodation();
   const { notifications, unreadCount, markAsRead, markAllAsRead, soundEnabled, setSoundEnabled } = useNotifications();
@@ -802,13 +798,6 @@ function HeaderImpl({ title, subtitle, onMenuClick, userName, userRole, userEmai
                         {t.gettingStarted}
                       </button>
                     )}
-                    <button
-                      onClick={() => { setProfileOpen(false); router.push("/dashboard/subscription"); }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[var(--foreground)] hover:bg-[var(--muted-hover)] transition-colors"
-                    >
-                      <CreditCard className="w-3.5 h-3.5 text-[var(--muted-foreground)]" />
-                      {t.subscription}
-                    </button>
                   </div>
                 )}
 
