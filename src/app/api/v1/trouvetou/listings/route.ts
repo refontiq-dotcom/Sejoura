@@ -4,7 +4,7 @@ import type { Accommodation } from "@/types/database";
 
 // ──────────────────────────────────────────────────────────────────────────────
 // GET  /api/v1/trouvetou/listings?tenantId=xxx
-// Retourne les données Trouvetou du tenant (plan-aware : ESSENTIEL vs ENTREPRISE).
+// Retourne les données Trouvetou du tenant et toutes ses options.
 //
 // Modèle aligné sur le portail : UN type de chambre = UNE annonce.
 // Le portail expose une fiche par `room_type` (external_id "rt:<id>") ; ce
@@ -57,10 +57,6 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: "Accès non autorisé." }, { status: 403 });
     }
 
-    // Toutes les options Trouvetou sont accessibles sans forfait.
-    const plan = "unlimited";
-    const isEnterprisePlan = true;
-    const isExpressEligiblePlan = true;
 
     // 2. Récupérer les établissements avec toutes les colonnes boost
     const { data: accommodations, error: accError } = await admin
@@ -84,9 +80,6 @@ export async function GET(request: Request) {
     >[];
     const accIds = typedAccommodations.map((a) => a.id);
     const emptyResponse = {
-      plan,
-      isEnterprisePlan,
-      isExpressEligiblePlan,
       accommodations: [],
       types: [],
       metrics: { totalViews: 0, totalWhatsappClicks: 0 },
