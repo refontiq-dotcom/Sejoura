@@ -9,7 +9,7 @@ import { Modal } from "@/components/ui/modal";
 import { Input } from "@/components/ui/input";
 import { createClient } from "@/lib/supabase/client";
 import { EmployeesSkeleton } from "@/components/ui/skeletons";
-import { getRoleLabel, canAccessPlanFeature, formatDate, isValidPhone, normalizePhone, getInitials } from "@/lib/utils";
+import { getRoleLabel, formatDate, isValidPhone, normalizePhone, getInitials } from "@/lib/utils";
 import { useCurrentUser } from "@/contexts/current-user-context";
 import { Users, Phone, Trash2, CheckCircle2, UserPlus, Search, Copy, Share2, Check, Ban, ShieldCheck, MessageSquare, Building2, ArrowLeftRight, CalendarDays, History, MoreHorizontal, IdCard } from "lucide-react";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
@@ -21,7 +21,8 @@ type TempAssignmentMap = Record<string, { accommodation_id: string; end_date: st
 
 export default function EmployeesPage() {
   const [loading, setLoading] = useState(true);
-  const { user, tenantId, plan, requireAuth } = useCurrentUser();
+  const { user, tenantId, requireAuth } = useCurrentUser();
+  const hasHrAccess = true;
   const currentAdminId = user?.id || "";
   const [employees, setEmployees] = useState<User[]>([]);
   const [accommodations, setAccommodations] = useState<Accommodation[]>([]);
@@ -57,7 +58,7 @@ export default function EmployeesPage() {
   async function loadData() {
     try {
       const supabase = createClient();
-      // tenantId, currentAdminId et plan viennent désormais du contexte
+      // tenantId, currentAdminId vient désormais du contexte
       // partagé (déjà chargés par le layout) — plus besoin de revérifier
       // la session ni de rappeler la table users ici.
       if (!tenantId) return;
@@ -83,7 +84,7 @@ export default function EmployeesPage() {
 
       // Dossiers RH déjà liés à un compte — pour afficher le badge et éviter
       // de proposer deux fois le même compte au moment de lier un dossier.
-      if (canAccessPlanFeature(plan || "free", "hrModule")) {
+      if (hasHrAccess) {
         const { data: hrData } = await supabase
           .from("hr_employees")
           .select("user_id")
@@ -577,7 +578,7 @@ export default function EmployeesPage() {
                           ) : (
                             <Badge variant="error"><Ban className="w-3 h-3" /> Révoqué</Badge>
                           )}
-                          {canAccessPlanFeature(plan, "hrModule") && (
+                          {hasHrAccess && (
                             hrLinkedUserIds.has(emp.id) ? (
                               <Badge variant="theme"><IdCard className="w-3 h-3" /> Dossier RH</Badge>
                             ) : (
