@@ -123,7 +123,6 @@ const messages: Record<Lang, Record<string, string>> = {
     menuToggle: "Ouvrir le menu",
     features: "Fonctionnalités",
     modules: "Modules",
-    pricing: "Tarifs",
     faq: "FAQ",
   },
   en: {
@@ -203,7 +202,6 @@ const messages: Record<Lang, Record<string, string>> = {
     menuToggle: "Open menu",
     features: "Features",
     modules: "Modules",
-    pricing: "Pricing",
     faq: "FAQ",
   },
 };
