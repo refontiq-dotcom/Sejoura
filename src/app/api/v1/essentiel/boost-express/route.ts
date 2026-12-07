@@ -4,8 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 // ──────────────────────────────────────────────────────────────────────────────
 // POST /api/v1/essentiel/boost-express
-// Active le Boost Express ponctuel pour un établissement (plans ESSENTIEL et
-// CROISSANCE — le Boost Permanent est inclus dès la formule ENTREPRISE).
+// Active le Boost Express ponctuel pour un établissement, sans restriction de forfait.
 // Le Boost Express est temporaire (durée configurable, défaut 3 jours).
 // L'accès au Boost Permanent (is_permanently_boosted) reste interdit ici.
 // ──────────────────────────────────────────────────────────────────────────────
