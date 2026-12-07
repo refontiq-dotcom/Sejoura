@@ -756,13 +756,7 @@ export function HomePage() {
                   ? "Non. Séjoura ne facture ni frais d’installation ni abonnement. Certaines prestations externes ou options promotionnelles peuvent avoir leur propre tarif, affiché avant activation."
                   : "No. Séjoura has no setup fee or subscription. Some external services or promotional options may have separate pricing, shown before activation.",
             },
-            {
-              q: lang === "fr" ? "L'essai gratuit dure combien de temps ?" : "How long is the free trial?",
-              a:
-                lang === "fr"
-                  ? "1 mois offert dès l'inscription, sans carte bancaire et sans engagement. À la fin de l'essai, vous choisissez l'offre Essentiel (9 900 FCFA/mois), Croissance (24 900 FCFA/mois) ou Entreprise (54 900 FCFA/mois)."
-                  : "1 month free at signup, no credit card and no commitment. At the end of the trial, you choose Essentiel (9,900 XOF/month), Croissance (24,900 XOF/month) or Entreprise (54,900 XOF/month).",
-            },
+
             {
               q: lang === "fr" ? "Comment mes clients paient-ils ?" : "How do my clients pay?",
               a:
