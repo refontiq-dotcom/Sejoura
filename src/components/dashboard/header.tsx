@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback, useMemo, memo } from "react";
-import { Bell, Moon, Sun, Search,  Menu, Lightbulb, LogOut, Settings, CreditCard, Building2, ChevronDown, Check, HelpCircle, Bug, Wand2, MoreVertical, Volume2, VolumeX, Wifi, WifiOff, Languages, CalendarCheck, DoorOpen, User, Users, Loader2 } from "lucide-react";
+import { Bell, Moon, Sun, Search,  Menu, Crown, Lightbulb, LogOut, Settings, CreditCard, Building2, ChevronDown, Check, HelpCircle, Bug, Wand2, MoreVertical, Volume2, VolumeX, Wifi, WifiOff, Languages, CalendarCheck, DoorOpen, User, Users, Loader2 } from "lucide-react";
 import { useTheme } from "@/components/providers/theme-provider";
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
@@ -192,7 +192,7 @@ function ResidenceSwitcher() {
   );
 }
 
-function HeaderImpl({ title, subtitle, onMenuClick, userName, userRole, userEmail, avatarUrl, companyName, scrolled = false, tenantId = "", onOpenOnboarding, isVisitor = false, onRequireAuth }: HeaderProps) {
+function HeaderImpl({ title, subtitle, onMenuClick, userName, userRole, userEmail, avatarUrl, companyName, plan, scrolled = false, tenantId = "", onOpenOnboarding, isVisitor = false, onRequireAuth }: HeaderProps) {
   const { theme, toggleTheme } = useTheme();
   const { lang, setLang } = useLanguage();
   const t = translations[lang].header;
@@ -692,7 +692,83 @@ function HeaderImpl({ title, subtitle, onMenuClick, userName, userRole, userEmai
                           >
                             <div className="flex items-start gap-2.5">
                               <div className={`w-1.5 h-1.5 rounded-full mt-1.5 flex-shrink-0 ${NOTIF_COLORS[notif.type]}`} />
-                            <button
+                              <div className="flex-1 min-w-0">
+                                <p className={`text-xs ${notif.isRead ? "font-medium text-[var(--foreground)]" : "font-bold text-[var(--foreground)]"}`}>
+                                  {notif.title}
+                                </p>
+                                <p className="text-[11px] text-[var(--muted-foreground)] mt-0.5">
+                                  {notif.message}
+                                </p>
+                                <p className="text-[10px] text-slate-400 mt-1">{notif.time}</p>
+                                {notif.link && (
+                                  <p className="text-[10px] font-medium text-[var(--primary-color,#0C1C33)] mt-1">
+                                    {t.view}
+                                  </p>
+                                )}
+                              </div>
+                              {!notif.isRead && (
+                                <span className="w-2 h-2 rounded-full bg-blue-500 mt-1 flex-shrink-0" />
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ))
+                  )}
+                </div>
+                <div className="p-2 border-t border-[var(--border)]">
+                  <button
+                    onClick={handleMarkAllRead}
+                    disabled={unreadCount === 0}
+                    className="w-full text-center text-[11px] text-[var(--primary-color,#0C1C33)] hover:underline font-medium disabled:opacity-50 disabled:no-underline"
+                  >
+                    {t.markAllRead}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="relative flex-shrink-0" ref={profileRef}>
+            <button
+              onClick={() => setProfileOpen(!profileOpen)}
+              className="relative w-9 h-9 rounded-full hover:ring-2 hover:ring-[var(--primary-color,#0C1C33)] ring-offset-2 ring-offset-[var(--main-bg,var(--background))] transition-all focus:outline-none focus-visible:ring-2 flex-shrink-0"
+              aria-label={t.profile}
+              title={userName || "Profil"}
+            >
+              <UserAvatar name={userName} src={avatarUrl} className="w-9 h-9" />
+              <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-green-500 ring-2 ring-[var(--main-bg,var(--background))]" />
+            </button>
+
+            {profileOpen && (
+              <div className="absolute right-0 mt-1.5 w-72 bg-[var(--card-bg,var(--surface))] rounded-xl shadow-xl border border-[var(--border)] overflow-hidden z-50 animate-dropdown-in">
+                {/* Section 1 : Infos utilisateur & rôle */}
+                <div className="p-3">
+                  <div className="flex items-center gap-2.5">
+                    <UserAvatar name={userName} src={avatarUrl} className="w-10 h-10" />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-bold text-[var(--foreground)] truncate">{userName || "Utilisateur"}</p>
+                      <p className="text-sm text-[var(--muted-foreground)] truncate">{userEmail || "—"}</p>
+                    </div>
+                  </div>
+                  <div className="mt-3">
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[var(--primary-color,#0C1C33)] text-white text-[10px] font-semibold">
+                      {isVisitor ? "Visiteur" : (ROLE_LABELS(lang)[userRole || ""] || userRole?.replace("_", " ").toUpperCase() || "MEMBRE")}
+                    </span>
+                  </div>
+                  <p className="mt-3 flex items-center gap-1.5 text-[11px] text-[var(--muted-foreground)]">
+                    <Building2 className="w-3.5 h-3.5 text-[var(--primary-color,#0C1C33)] flex-shrink-0" />
+                    {t.activeResidence} :{" "}
+                    <span className="font-semibold text-[var(--foreground)] truncate">
+                      {activeAccommodation?.name || companyName || "—"}
+                    </span>
+                  </p>
+                </div>
+
+                {/* Section 2 : Paramètres du compte */}
+                {!isVisitor && isAdminRole && (
+                  <div className="border-t border-[var(--border)] p-2.5 space-y-1">
+                    <button
                       onClick={() => { setProfileOpen(false); router.push("/dashboard/settings"); }}
                       className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[var(--foreground)] hover:bg-[var(--muted-hover)] transition-colors"
                     >
