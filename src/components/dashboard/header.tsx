@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback, useMemo, memo } from "react";
-import { Bell, Moon, Sun, Search,  Menu, Crown, Lightbulb, LogOut, Settings, CreditCard, Building2, ChevronDown, Check, HelpCircle, Bug, Wand2, MoreVertical, Volume2, VolumeX, Wifi, WifiOff, Languages, CalendarCheck, DoorOpen, User, Users, Loader2 } from "lucide-react";
+import { Bell, Moon, Sun, Search,  Menu, Lightbulb, LogOut, Settings, CreditCard, Building2, ChevronDown, Check, HelpCircle, Bug, Wand2, MoreVertical, Volume2, VolumeX, Wifi, WifiOff, Languages, CalendarCheck, DoorOpen, User, Users, Loader2 } from "lucide-react";
 import { useTheme } from "@/components/providers/theme-provider";
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
@@ -765,9 +765,7 @@ function HeaderImpl({ title, subtitle, onMenuClick, userName, userRole, userEmai
                   </p>
                 </div>
 
-                {/* Section 2 : Plan actuel + liens Paramètres / Abonnement
-                    (réservée à l'administrateur — les employés ne doivent pas
-                    voir l'abonnement) */}
+                {/* Paramètres du compte */}
                 {!isVisitor && isAdminRole && (
                   <div className="border-t border-[var(--border)] p-2.5 space-y-1">
                       <div className="flex-1 min-w-0">
