@@ -505,7 +505,6 @@ export default function DashboardLayout({
       "/dashboard/accounting": d.accounting,
       "/dashboard/employees": d.employees,
       "/dashboard/hr": d.hr,
-      "/dashboard/subscription": d.subscription,
       "/dashboard/trouvetou": d.trouvetou,
       "/dashboard/settings": { title: d.settings.pageTitle, subtitle: d.settings.pageSubtitle },
       "/dashboard/suggestions": d.suggestions,
@@ -569,18 +568,18 @@ export default function DashboardLayout({
     () => ({
       user,
       tenantId: user?.tenant_id ?? "",
-      plan,
+      plan: "unlimited",
       loading: false,
       isVisitor: false,
       requireAuth: () => true,
     }),
-    [user, plan]
+    [user]
   );
   const currentUserValueVisitor = useMemo(
     () => ({
       user: null,
       tenantId: "",
-      plan: "free",
+      plan: "unlimited",
       loading: false,
       isVisitor: true,
       requireAuth,
