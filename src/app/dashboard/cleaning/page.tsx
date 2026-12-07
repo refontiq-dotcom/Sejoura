@@ -23,17 +23,14 @@ import {
   localDayKey,
 } from "@/lib/cleaning-time";
 import { estimateTaskMinutes, formatMinutes, workloadLevel } from "@/lib/cleaning-estimates";
-import { useRouter } from "next/navigation";
 import {
   SprayCan,
-  KeyRound,
   ClipboardCheck,
   Clock,
   AlertCircle,
   CheckCircle2,
   BedDouble,
   Timer,
-  Lock,
   Search,
   Eye,
   RefreshCw,
@@ -95,7 +92,6 @@ const getStatusMeta = (lang: string) => {
 };
 
 export default function CleaningPage() {
-  const router = useRouter();
   const { lang } = useLanguage();
   const t = (translations[lang] ?? translations["fr"]).cleaning;
 
