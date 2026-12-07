@@ -13,7 +13,6 @@ import {
   ArrowLeft,
   History,
   Loader2,
-  Lock,
   MapPin,
   MessageSquare,
   Phone,
@@ -27,7 +26,6 @@ import {
   Banknote,
   AlertTriangle,
   Info,
-  KeyRound,
   Medal,
 } from "lucide-react";
 import type { ClientProfilePayload, ClientProfileSignal } from "@/types/database";
@@ -95,9 +93,9 @@ export default function ClientProfilePage() {
       setLoading(true);
       try {
         const supabase = createClient();
-        // tenantId et plan viennent désormais du contexte partagé (déjà
+        // tenantId vient désormais du contexte partagé (déjà
         // chargés par le layout) — plus besoin de revérifier la session
-        // ni de rappeler users/subscriptions ici.
+        // ni de rappeler users ici.
 
         const [profileRes, bookingsRes] = await Promise.all([
           supabase.rpc("get_client_profile", { p_client_id: clientId }).then((res: {
