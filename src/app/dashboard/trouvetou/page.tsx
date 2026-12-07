@@ -1004,7 +1004,7 @@ function TrouvetouDashboardPage() {
         </p>
       </div>
 
-      {/* ── Gestion du Boost Permanent ──────────────── */}
+      {/* ── Gestion du Boost Permanent ─────────────────────────────────────── */}
       {accommodations.length > 0 && (
         <div className="bg-[var(--card-bg,var(--surface))] rounded-xl border border-slate-200 dark:border-slate-700 p-3 space-y-3 shadow-sm">
           <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 pb-3">
@@ -1013,50 +1013,33 @@ function TrouvetouDashboardPage() {
                 <Rocket className="w-5 h-5 text-amber-500" />
                 Boost Permanent par Établissement
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 dark:text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Propulsez vos résidences en permanence en tête d&apos;affichage sur Trouvetou.
               </p>
             </div>
-}
           </div>
-
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {accommodations.map((acc) => (
-              <div
-                key={acc.id}
-                 className={`flex items-center justify-between p-3 rounded-lg border transition-all ${
-                  acc.is_permanently_boosted
-                    ? "border-amber-300 dark:border-amber-700/50 bg-amber-50/50 dark:bg-amber-950/20"
-                    : "border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50"
-                }`}
-              >
+              <div key={acc.id} className="flex items-center justify-between p-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50">
                 <div>
                   <p className="font-semibold text-slate-900 dark:text-white text-sm">{acc.name}</p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 dark:text-slate-500">{acc.city || acc.address || "Côte d'Ivoire"}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{acc.city || acc.address || "Côte d’Ivoire"}</p>
                 </div>
-<button
-                    onClick={() => handleTogglePermanentBoost(acc)}
-                    disabled={boostSavingId === acc.id}
-                    className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all shadow-sm disabled:opacity-60 ${
-                      acc.is_permanently_boosted
-                        ? "bg-amber-500 text-white hover:bg-amber-600 shadow-amber-500/20"
-                        : "bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-300"
-                    }`}
-                  >
-                    {boostSavingId === acc.id ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    ) : (
-                      <Rocket className="w-3.5 h-3.5" />
-                    )}
-                    {acc.is_permanently_boosted ? "Boosté ⭐" : "Activer Boost"}
-                  </button>)}
+                <button
+                  onClick={() => handleTogglePermanentBoost(acc)}
+                  disabled={boostSavingId === acc.id}
+                  className={acc.is_permanently_boosted ? "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-white hover:bg-amber-600 disabled:opacity-60" : "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-300 disabled:opacity-60"}
+                >
+                  {boostSavingId === acc.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Rocket className="w-3.5 h-3.5" />}
+                  {acc.is_permanently_boosted ? "Boosté ⭐" : "Activer Boost"}
+                </button>
               </div>
             ))}
           </div>
         </div>
       )}
 
-      {/* ── Gestion du Boost Express ─────────────────── */}
+            {/* ── Gestion du Boost Express ─────────────────── */}
       {canUseExpressBoost && accommodations.length > 0 && (
         <div className="bg-[var(--card-bg,var(--surface))] rounded-xl border border-slate-200 dark:border-slate-700 p-3 space-y-3 shadow-sm">
           <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 pb-3">
