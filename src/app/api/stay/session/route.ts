@@ -7,7 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
  * POST /api/stay/session
  *
  * Crée (ou réutilise) la session d'accès client pour une réservation.
- * Réservé à la formule Entreprise. Retourne le token sécurisé et l'URL
+ * Disponible sans forfait. Retourne le token sécurisé et l'URL
  * à partager au client.
  */
 export async function POST(request: Request) {
