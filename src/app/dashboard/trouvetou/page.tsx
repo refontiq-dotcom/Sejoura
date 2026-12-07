@@ -659,19 +659,19 @@ function BookingModal({ type, onClose, onSuccess, fmt }: BookingModalProps) {
 // Reflète l'état RÉEL des boosts (pas seulement le plan).
 // ─────────────────────────────────────────────────────────────────────────────
 interface HeaderVisibilityBadgeProps {
-  isEnterprisePlan: boolean;
-  isExpressEligiblePlan: boolean;
+  canUsePermanentBoost: boolean;
+  canUseExpressBoost: boolean;
   anyExpressActive: boolean;
   anyPermanentBoost: boolean;
 }
 
 function HeaderVisibilityBadge({
-  isEnterprisePlan,
-  isExpressEligiblePlan,
+  canUsePermanentBoost,
+  canUseExpressBoost,
   anyExpressActive,
   anyPermanentBoost,
 }: HeaderVisibilityBadgeProps) {
-  if (isEnterprisePlan && anyPermanentBoost) {
+  if (canUsePermanentBoost && anyPermanentBoost) {
     return (
       <div className="flex items-center gap-3 p-3.5 rounded-xl bg-amber-500/20 backdrop-blur-md border border-amber-400/40 text-amber-200">
         <Rocket className="w-5 h-5 text-amber-400 animate-pulse" />
@@ -682,7 +682,7 @@ function HeaderVisibilityBadge({
       </div>
     );
   }
-  if (isExpressEligiblePlan && anyExpressActive) {
+  if (canUseExpressBoost && anyExpressActive) {
     return (
       <div className="flex items-center gap-3 p-3.5 rounded-xl bg-amber-500/20 backdrop-blur-md border border-amber-400/40 text-amber-200">
         <Zap className="w-5 h-5 text-amber-400 animate-pulse" />
@@ -714,8 +714,8 @@ function TrouvetouDashboardPage() {
   const activeTab = searchParams.get("tab") === "ads" ? "ads" : "vitrine";
   const [loading, setLoading]           = useState(true);
   const [savingTypeId, setSavingTypeId] = useState<string | null>(null);
-  const isEnterprisePlan = true;
-  const isExpressEligiblePlan = true;
+  const canUsePermanentBoost = true;
+  const canUseExpressBoost = true;
   const { tenantId, requireAuth } = useCurrentUser();
   const [accommodations, setAccommodations] = useState<Accommodation[]>([]);
   const [types, setTypes]               = useState<RoomTypeListing[]>([]);
@@ -824,7 +824,7 @@ function TrouvetouDashboardPage() {
     }
   }
 
-  // ── Boost Permanent (ENTREPRISE) ────────────────────────────────────────────
+  // ── Boost Permanent ────────────────────────────────────────────
   async function handleTogglePermanentBoost(acc: Accommodation) {
     if (!requireAuth()) return;
     setBoostSavingId(acc.id);
@@ -912,8 +912,8 @@ function TrouvetouDashboardPage() {
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto">
             <HeaderVisibilityBadge
-              isEnterprisePlan={isEnterprisePlan}
-              isExpressEligiblePlan={isExpressEligiblePlan}
+              canUsePermanentBoost={canUsePermanentBoost}
+              canUseExpressBoost={canUseExpressBoost}
               anyExpressActive={anyExpressActive}
               anyPermanentBoost={anyPermanentBoost}
             />
@@ -1004,7 +1004,7 @@ function TrouvetouDashboardPage() {
         </p>
       </div>
 
-      {/* ── Gestion du Boost Permanent (sans restriction de forfait) ──────────────── */}
+      {/* ── Gestion du Boost Permanent ──────────────── */}
       {accommodations.length > 0 && (
         <div className="bg-[var(--card-bg,var(--surface))] rounded-xl border border-slate-200 dark:border-slate-700 p-3 space-y-3 shadow-sm">
           <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 pb-3">
@@ -1056,8 +1056,8 @@ function TrouvetouDashboardPage() {
         </div>
       )}
 
-      {/* ── Gestion du Boost Express (sans restriction de forfait) ─────────────────── */}
-      {isExpressEligiblePlan && accommodations.length > 0 && (
+      {/* ── Gestion du Boost Express ─────────────────── */}
+      {canUseExpressBoost && accommodations.length > 0 && (
         <div className="bg-[var(--card-bg,var(--surface))] rounded-xl border border-slate-200 dark:border-slate-700 p-3 space-y-3 shadow-sm">
           <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 pb-3">
             <div>
