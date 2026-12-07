@@ -1107,7 +1107,7 @@ export default function AccountingPage() {
   async function loadData(accId?: string) {
     try {
       const supabase = createClient();
-      // tenantId, userId et plan viennent désormais du contexte partagé
+      // tenantId et userId viennent désormais du contexte partagé
       // (déjà chargés par le layout) — plus besoin de revérifier la session.
       if (!tenantId) return;
 
