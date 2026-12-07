@@ -6,7 +6,6 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
-import { canAccessPlanFeature } from "@/lib/utils";
 import { getActiveAssignmentId } from "@/lib/assignments";
 import { useAccommodation } from "@/hooks/use-accommodation";
 import { CleaningSkeleton } from "@/components/ui/skeletons";
@@ -101,7 +100,7 @@ export default function CleaningPage() {
   const t = (translations[lang] ?? translations["fr"]).cleaning;
 
   const [loading, setLoading] = useState(true);
-  const { user, tenantId, plan, requireAuth } = useCurrentUser();
+  const { user, tenantId, requireAuth } = useCurrentUser();
   const userId = user?.id || "";
   const isReadOnly = user?.role === "receptionniste" || user?.role === "admin_residence";
   const isAdmin = user?.role === "admin_residence";
@@ -148,7 +147,7 @@ export default function CleaningPage() {
   async function loadData() {
     try {
       const supabase = createClient();
-      // userId, tenantId, rôle et plan viennent désormais du contexte
+      // userId, tenantId et rôle viennent désormais du contexte
       // partagé (déjà chargés par le layout).
       if (!tenantId || !user) return;
       const userData = user;
@@ -432,25 +431,12 @@ export default function CleaningPage() {
     return <CleaningSkeleton />;
   }
 
-  const hasCleaningAccess = canAccessPlanFeature(plan, "cleaningModule");
   const todayLabel = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
   return (
     <div className="space-y-5 animate-fade-in relative">
-      {/* Gating plan — barre fine */}
-      {!hasCleaningAccess && (
-        <div className="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800">
-          <Lock className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0" />
-          <p className="flex-1 text-xs font-medium text-amber-800 dark:text-amber-300">
-             {t.proRequiredBadge} <strong>Entreprise</strong>.
-          </p>
-          <Button size="md" onClick={() => router.push("/dashboard/subscription")}>
-             <KeyRound className="w-3.5 h-3.5" /> {t.unlock}
-          </Button>
-        </div>
-      )}
 
-      <div className={`space-y-5 ${!hasCleaningAccess ? "opacity-60 pointer-events-none" : ""}`}>
+      <div className="space-y-5">
         {/* ====================================================================
             EN-TÊTE + SYNTHÈSE — bloc sombre unifié
             (un seul bloc synthétique pour les statuts et la progression)
