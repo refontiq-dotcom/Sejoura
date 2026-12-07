@@ -39,7 +39,6 @@ import {
   getRoomStatusLabel,
   getRoomStatusChartColor,
   getPaymentMethodLabel,
-  canAccessPlanFeature,
   isBookingOverdue,
 } from "@/lib/utils";
 import { useCurrency } from "@/hooks/use-currency";
@@ -797,7 +796,6 @@ export default function DashboardPage() {
   const { symbol, code, fmt } = useCurrency();
   const { activeAccommodationId } = useAccommodation();
   const [loading, setLoading] = useState(true);
-  const [plan, setPlan] = useState("standard");
   const [kpis, setKpis] = useState<KPIData>({
     occupancyRate: 0,
     dailyRevenue: 0,
@@ -910,13 +908,8 @@ export default function DashboardPage() {
           .maybeSingle()
           .then((res: { data: { last_viewed_at?: string | null } | null }) => res.data?.last_viewed_at || "2024-01-01T00:00:00Z");
 
-        const [subscriptionsData, bookingsData, paymentsData, cleaningTasksData, accommodationsData, overstayRes, onlineRes] =
+        const [bookingsData, paymentsData, cleaningTasksData, accommodationsData, overstayRes, onlineRes] =
           await Promise.all([
-            supabase
-              .from("subscriptions")
-              .select("plan")
-              .eq("tenant_id", tenantId)
-              .maybeSingle(),
             (() => {
               let bookingsQuery = supabase
                 .from("bookings")
@@ -1017,21 +1010,10 @@ export default function DashboardPage() {
         // utilisateur après l'étape 2, les données créées par service_role
         // peuvent prendre quelques secondes à être visibles côté client (RLS).
         // On log les erreurs et on utilise des tableaux vides en fallback.
-        if (subscriptionsData.error) {
-          console.warn("subscriptions query error (will retry):", subscriptionsData.error.message);
-          if (!isSilent && loadRetriesRef.current < 5) {
-            loadRetriesRef.current += 1;
-            setTimeout(() => loadDashboardData(false, date), 2000);
-            return;
-          }
-        }
         if (bookingsData.error) console.warn("bookings query error:", bookingsData.error.message);
         if (paymentsData.error) console.warn("payments query error:", paymentsData.error.message);
         if (cleaningTasksData.error) console.warn("cleaning_tasks query error:", cleaningTasksData.error.message);
         if (accommodationsData.error) console.warn("accommodations query error:", accommodationsData.error.message);
-
-        const planValue = (subscriptionsData.data?.plan as string | undefined) || "free";
-        setPlan(planValue);
 
         const bookings = (bookingsData.data || []) as unknown as (Booking & { client?: Client; room?: Room; room_type?: RoomType })[];
         const accommodations = (accommodationsData.data || []) as { id: string }[];
@@ -2337,17 +2319,7 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {!isReceptionniste && !canAccessPlanFeature(plan, "advancedAccounting") && (
-        <Card className="p-4 border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div>
-              <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">{t.enterpriseFeaturesAvailable}</p>
-              <p className="text-sm text-amber-700 dark:text-amber-300">{t.advancedAccountingReserved}</p>
-            </div>
-            <Button variant="primary" onClick={() => router.push("/dashboard/subscription")} className="whitespace-nowrap shrink-0 w-full sm:w-auto justify-center text-xs sm:text-sm">{t.switchToEnterprise}</Button>
-          </div>
-        </Card>
-      )}
+
 
       {/* 4. CONTENEUR INFÉRIEUR — Graphique linéaire des recettes (réservé aux admins) */}
       {!isReceptionniste && (
