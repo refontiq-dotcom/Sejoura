@@ -770,10 +770,6 @@ function HeaderImpl({ title, subtitle, onMenuClick, userName, userRole, userEmai
                     voir l'abonnement) */}
                 {!isVisitor && isAdminRole && (
                   <div className="border-t border-[var(--border)] p-2.5 space-y-1">
-                    <div className="flex items-center gap-2 px-2.5 py-2 rounded-lg bg-[var(--muted)]">
-                      <div className="w-7 h-7 rounded-md bg-[var(--primary-color,#0C1C33)] flex items-center justify-center flex-shrink-0">
-                        <Crown className="w-3.5 h-3.5 text-white" />
-                      </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-[10px] text-[var(--muted-foreground)]">{t.currentPlan}</p>
                         <p className="text-xs font-semibold text-[var(--foreground)] capitalize">{planLabel}</p>
