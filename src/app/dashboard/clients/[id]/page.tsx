@@ -171,38 +171,6 @@ export default function ClientProfilePage() {
     );
   }
 
-  if (locked) {
-    return (
-      <div className="max-w-xl mx-auto py-16">
-        <div className="rounded-2xl border border-amber-200 bg-amber-50 dark:bg-amber-900/20 dark:border-amber-800 p-6 text-center">
-          <div className="w-12 h-12 rounded-xl bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center mx-auto">
-            <Lock className="w-6 h-6 text-amber-600 dark:text-amber-400" />
-          </div>
-          <h2 className="mt-4 text-base font-semibold text-amber-800 dark:text-amber-300">
-            Fiche client intelligente
-          </h2>
-          <p className="mt-2 text-sm text-amber-600 dark:text-amber-400">
-            Cette fonctionnalité est réservée à la formule Entreprise : score de réputation, signaux automatiques et dossier client complet.
-          </p>
-          <button
-            type="button"
-            onClick={() => router.push("/dashboard/subscription")}
-            className="mt-5 inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-amber-500 text-white text-sm font-medium hover:bg-amber-600 transition-colors"
-          >
-            <KeyRound className="w-4 h-4" /> Débloquer avec le plan Entreprise
-          </button>
-          <button
-            type="button"
-            onClick={() => router.back()}
-            className="mt-3 block mx-auto text-xs font-medium text-amber-600 dark:text-amber-400 hover:underline"
-          >
-            Retour
-          </button>
-        </div>
-      </div>
-    );
-  }
-
   if (!payload?.ok || !client || !profile) {
     return (
       <div className="max-w-3xl mx-auto py-16 text-center">
