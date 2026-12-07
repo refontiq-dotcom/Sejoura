@@ -73,7 +73,7 @@ const EMPTY_FORM = {
 function HrPageContent() {
   const searchParams = useSearchParams();
   const [loading, setLoading] = useState(true);
-  const { user, tenantId, plan, requireAuth } = useCurrentUser();
+  const { user, tenantId, requireAuth } = useCurrentUser();
   const { symbol } = useCurrency();
   const currentUserId = user?.id || "";
   const [records, setRecords] = useState<HrEmployee[]>([]);
@@ -91,7 +91,6 @@ function HrPageContent() {
   const [deleting, setDeleting] = useState(false);
   const prefillHandledRef = useRef(false);
 
-  const hasAccess = canAccessPlanFeature(plan, "hrModule");
 
   useEffect(() => {
     loadData();
@@ -136,14 +135,9 @@ function HrPageContent() {
     }
   }
 
-  // Garde-fou : bloque toute action RH pour les plans non autorisés (Essentiel)
-  // et propose la formule qui la débloque, au lieu de laisser le bouton agir.
+  // Le module RH est accessible à tous les administrateurs.
   function requireHrAccess(): boolean {
-    if (hasAccess) return true;
-    toast.error(
-      "Le module RH (dossiers employés, contrats) est réservé aux formules Croissance et Entreprise. Passez à une formule supérieure pour le débloquer."
-    );
-    return false;
+    return true;
   }
 
   function openNew() {
@@ -309,28 +303,8 @@ function HrPageContent() {
 
   return (
     <div className="space-y-3 animate-fade-in">
-      {!hasAccess && (
-        <Card className="p-4 border-amber-200 bg-amber-50 dark:bg-amber-900/20 dark:border-amber-800 mb-4">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center flex-shrink-0">
-                <Lock className="w-5 h-5 text-amber-600 dark:text-amber-400" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">Module RH</p>
-                <p className="text-xs text-amber-700 dark:text-amber-400">
-                  Dossiers employés et contrats — disponible dès la formule Croissance.
-                </p>
-              </div>
-            </div>
-            <a href="/dashboard/subscription" className="sm:ml-auto">
-              <Button size="sm">Voir les formules</Button>
-            </a>
-          </div>
-        </Card>
-      )}
 
-      <div className={!hasAccess ? "opacity-70 space-y-3" : "space-y-3"}>
+      <div className="space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center gap-2 justify-between">
           <div className="flex items-center gap-2">
             <div className="w-9 h-9 rounded-xl bg-[var(--primary-muted)] flex items-center justify-center">
