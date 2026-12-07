@@ -1,10 +1,8 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
-import { normalizePlan, getPlanPrice } from "@/lib/subscription-plans";
 import { normalizeAccommodationType } from "@/lib/trouvetou/category";
 import { getCountryByNameOrCode } from "@/lib/countries";
-import { getPlanLabel } from "@/lib/utils";
 import {
   escapeMarkdown,
   getTelegramAdminUrl,
@@ -12,42 +10,29 @@ import {
   sendTelegramMessage,
 } from "@/lib/telegram";
 
-const TRIAL_DURATION_DAYS = 30;
-
-// Alerte Telegram "nouvelle inscription" (fire-and-forget) : un échec d'envoi
-// ne doit jamais bloquer la création du compte de la résidence.
+// Alerte Telegram "nouvelle inscription" (fire-and-forget).
 async function notifyNewRegistration(payload: {
   residenceName: string;
   managerName: string;
   country: string;
   phone: string;
   email: string;
-  plan: string;
-  trialEnd: string;
 }) {
   if (!isTelegramConfigured()) return;
   try {
     const adminUrl = getTelegramAdminUrl("https://app.sejoura.com/admin?next=/admin/sejour");
-    const trialEndDate = new Intl.DateTimeFormat("fr-FR", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    }).format(new Date(payload.trialEnd));
-
     const text = [
-      "\uD83C\uDF89 *Nouvelle résidence inscrite sur Sejoura !*",
+      "🎉 *Nouvelle résidence inscrite sur Séjoura !*",
       "",
-      `\uD83C\uDFE2 *Résidence :* ${escapeMarkdown(payload.residenceName)}`,
-      `\uD83D\uDC64 *Gérant :* ${escapeMarkdown(payload.managerName)}`,
-      `\uD83C\uDF0D *Pays :* ${escapeMarkdown(payload.country)}`,
-      `\uD83D\uDCF1 *Téléphone :* ${escapeMarkdown(payload.phone)}`,
-      `\uD83D\uDCE7 *Email :* ${escapeMarkdown(payload.email)}`,
-      `\uD83D\uDCE6 *Formule :* ${escapeMarkdown(payload.plan)}`,
-      `\u23F3 *Essai gratuit jusqu'au* ${escapeMarkdown(trialEndDate)}`,
+      `🏢 *Résidence :* ${escapeMarkdown(payload.residenceName)}`,
+      `👤 *Gérant :* ${escapeMarkdown(payload.managerName)}`,
+      `🌍 *Pays :* ${escapeMarkdown(payload.country)}`,
+      `📱 *Téléphone :* ${escapeMarkdown(payload.phone)}`,
+      `📧 *Email :* ${escapeMarkdown(payload.email)}`,
+      "*Accès complet activé — aucun forfait.*",
       "",
-      `\uD83D\uDD17 [Voir sur le Dashboard Admin](${adminUrl})`,
+      `🔗 [Voir sur le Dashboard Admin]( ${adminUrl} )`,
     ].join("\n");
-
     const sent = await sendTelegramMessage(text);
     if (!sent) console.error("Telegram registration alert failed");
   } catch (error) {
@@ -191,35 +176,6 @@ export async function POST(request: Request) {
         accommodationId = accommodation.id;
       }
 
-      // Abonnement manquant (tentative interrompue avant sa création) : le créer.
-      const { data: existingSub } = await admin
-        .from("subscriptions")
-        .select("id")
-        .eq("tenant_id", targetTenantId)
-        .maybeSingle();
-
-      if (!existingSub) {
-        const plan = normalizePlan(body.plan || "free");
-        const trialEnd = new Date(Date.now() + TRIAL_DURATION_DAYS * 24 * 60 * 60 * 1000).toISOString();
-        const { error: subError } = await admin.from("subscriptions").insert({
-          tenant_id: targetTenantId,
-          plan,
-          status: "trial",
-          trial_ends_at: trialEnd,
-          current_period_start: new Date().toISOString(),
-          current_period_end: trialEnd,
-          monthly_price: getPlanPrice(plan),
-          is_soft_locked: false,
-        });
-        if (subError) {
-          console.error("register: recover subscription failed", subError);
-          return NextResponse.json(
-            { error: "Erreur lors de la configuration de l'abonnement. Veuillez réessayer." },
-            { status: 500 }
-          );
-        }
-      }
-
       // Rattacher / réparer le profil applicatif au tenant récupéré.
       const profileError = await upsertUserProfile(targetTenantId);
       if (profileError) return profileError;
@@ -272,33 +228,7 @@ export async function POST(request: Request) {
 
     const newTenantId = tenantData.id;
 
-    // 2. Abonnement (essai gratuit de 30 jours)
-    const plan = normalizePlan(body.plan || "free");
-    const trialEnd = new Date(Date.now() + TRIAL_DURATION_DAYS * 24 * 60 * 60 * 1000).toISOString();
-    const now = new Date().toISOString();
-    const { error: subError } = await admin.from("subscriptions").insert({
-      tenant_id: newTenantId,
-      plan,
-      status: "trial",
-      trial_ends_at: trialEnd,
-      current_period_start: now,
-      current_period_end: trialEnd,
-      monthly_price: getPlanPrice(plan),
-      is_soft_locked: false,
-    });
-
-    if (subError) {
-      console.error("register: create subscription failed", subError);
-      // Nettoyage best-effort : si la suppression échoue, le tenant orphelin
-      // sera réadopté par la reprise idempotente au prochain essai.
-      await admin.from("tenants").delete().eq("id", newTenantId);
-      return NextResponse.json(
-        { error: "Erreur lors de la configuration de l'abonnement. Veuillez réessayer." },
-        { status: 500 }
-      );
-    }
-
-    // 3. Établissement (première résidence)
+    // 2. Établissement (première résidence)
     const { data: accommodationData, error: accError } = await admin.from("accommodations").insert({
       tenant_id: newTenantId,
       name: residenceName,
@@ -334,8 +264,6 @@ export async function POST(request: Request) {
       country: countryName,
       phone,
       email,
-      plan: getPlanLabel(plan),
-      trialEnd,
     });
 
     return NextResponse.json({ success: true, tenantId: newTenantId, accommodationId: accommodationData.id });
