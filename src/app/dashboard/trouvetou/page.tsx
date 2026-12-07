@@ -21,7 +21,6 @@ import {
   Timer,
   AlertCircle,
   ChevronRight,
-  Lock,
   CalendarCheck,
   Banknote,
   Calendar,
@@ -726,7 +725,7 @@ function TrouvetouDashboardPage() {
   const [boostExpressTarget, setBoostExpressTarget] = useState<Accommodation | null>(null);
   const [boostExpressModalOpen, setBoostExpressModalOpen] = useState(false);
 
-  // Toggle Boost Entreprise (par établissement)
+  // Toggle Boost Permanent (par établissement)
   const [boostSavingId, setBoostSavingId] = useState<string | null>(null);
 
   // Modal Réservation Rapide
@@ -1005,7 +1004,7 @@ function TrouvetouDashboardPage() {
         </p>
       </div>
 
-      {/* ── Gestion du Boost Permanent (ENTREPRISE uniquement) ──────────────── */}
+      {/* ── Gestion du Boost Permanent (sans restriction de forfait) ──────────────── */}
       {accommodations.length > 0 && (
         <div className="bg-[var(--card-bg,var(--surface))] rounded-xl border border-slate-200 dark:border-slate-700 p-3 space-y-3 shadow-sm">
           <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 pb-3">
@@ -1018,12 +1017,7 @@ function TrouvetouDashboardPage() {
                 Propulsez vos résidences en permanence en tête d&apos;affichage sur Trouvetou.
               </p>
             </div>
-            {!isEnterprisePlan && (
-              <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-                <Lock className="w-3.5 h-3.5" />
-                Réservé à l&apos;Entreprise
-              </div>
-            )}
+}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1040,8 +1034,7 @@ function TrouvetouDashboardPage() {
                   <p className="font-semibold text-slate-900 dark:text-white text-sm">{acc.name}</p>
                   <p className="text-xs text-slate-500 dark:text-slate-400 dark:text-slate-500">{acc.city || acc.address || "Côte d'Ivoire"}</p>
                 </div>
-                {isEnterprisePlan ? (
-                  <button
+<button
                     onClick={() => handleTogglePermanentBoost(acc)}
                     disabled={boostSavingId === acc.id}
                     className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all shadow-sm disabled:opacity-60 ${
@@ -1056,23 +1049,14 @@ function TrouvetouDashboardPage() {
                       <Rocket className="w-3.5 h-3.5" />
                     )}
                     {acc.is_permanently_boosted ? "Boosté ⭐" : "Activer Boost"}
-                  </button>
-                ) : (
-                  <button
-                    disabled
-                    className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all shadow-sm opacity-60 cursor-not-allowed bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
-                  >
-                    <Lock className="w-3.5 h-3.5" />
-                    Boost Entreprise
-                  </button>
-                )}
+                  </button>)}
               </div>
             ))}
           </div>
         </div>
       )}
 
-      {/* ── Gestion du Boost Express (ESSENTIEL uniquement) ─────────────────── */}
+      {/* ── Gestion du Boost Express (sans restriction de forfait) ─────────────────── */}
       {isExpressEligiblePlan && accommodations.length > 0 && (
         <div className="bg-[var(--card-bg,var(--surface))] rounded-xl border border-slate-200 dark:border-slate-700 p-3 space-y-3 shadow-sm">
           <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 pb-3">
