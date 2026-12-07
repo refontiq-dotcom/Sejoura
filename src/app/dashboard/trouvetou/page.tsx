@@ -656,7 +656,7 @@ function BookingModal({ type, onClose, onSuccess, fmt }: BookingModalProps) {
 // ─────────────────────────────────────────────────────────────────────────────
 // Composant : Badge de statut visibilité (header)
 // Affiché hors rendu pour éviter sa recréation à chaque rendu parent.
-// Reflète l'état RÉEL des boosts (pas seulement le plan).
+// Reflète l'état réel des boosts.
 // ─────────────────────────────────────────────────────────────────────────────
 interface HeaderVisibilityBadgeProps {
   canUsePermanentBoost: boolean;
