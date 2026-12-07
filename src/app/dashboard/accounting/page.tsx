@@ -281,8 +281,6 @@ import {
   Download,
   Receipt,
   Eye,
-  Lock,
-  KeyRound,
   RefreshCw,
   Search,
   Users,
