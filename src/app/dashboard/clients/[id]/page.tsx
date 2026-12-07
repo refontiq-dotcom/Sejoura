@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
-import { canAccessFeature } from "@/lib/subscription-plans";
 import { formatDate, formatDateLong, formatNumber } from "@/lib/utils";
 import { useCurrency } from "@/hooks/use-currency";
 import { ClientScoreBadge } from "@/components/client-score-badge";
@@ -85,11 +84,9 @@ export default function ClientProfilePage() {
   const [loading, setLoading] = useState(true);
   const [payload, setPayload] = useState<ClientProfilePayload | null>(null);
   const [bookings, setBookings] = useState<BookingRow[]>([]);
-  const { tenantId, plan } = useCurrentUser();
+  const { tenantId } = useCurrentUser();
   const { fmt } = useCurrency();
   const [expandedBookingId, setExpandedBookingId] = useState<string | null>(null);
-  // Fiche intelligente réservée à la formule Entreprise
-  const [locked, setLocked] = useState(false);
 
   useEffect(() => {
     if (!clientId || !tenantId) return;
@@ -101,13 +98,6 @@ export default function ClientProfilePage() {
         // tenantId et plan viennent désormais du contexte partagé (déjà
         // chargés par le layout) — plus besoin de revérifier la session
         // ni de rappeler users/subscriptions ici.
-
-        // Contrôle d'accès : la fiche intelligente est réservée à Entreprise
-        if (!canAccessFeature("clientSmartProfile", plan)) {
-          setLocked(true);
-          setLoading(false);
-          return;
-        }
 
         const [profileRes, bookingsRes] = await Promise.all([
           supabase.rpc("get_client_profile", { p_client_id: clientId }).then((res: {
@@ -160,7 +150,7 @@ export default function ClientProfilePage() {
     }
 
     void load();
-  }, [clientId, tenantId, plan]);
+  }, [clientId, tenantId]);
 
   const profile = payload?.profile ?? null;
   const client = payload?.client ?? null;
