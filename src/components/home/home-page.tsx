@@ -764,13 +764,6 @@ export function HomePage() {
                   : "1 month free at signup, no credit card and no commitment. At the end of the trial, you choose Essentiel (9,900 XOF/month), Croissance (24,900 XOF/month) or Entreprise (54,900 XOF/month).",
             },
             {
-              q: lang === "fr" ? "Différence entre les offres ?" : "Difference between the plans?",
-              a:
-                lang === "fr"
-                  ? "Le plan Essentiel (9 900 FCFA/mois) convient jusqu'à 1 établissement avec 1 admin et 1 réceptionniste. Le plan Croissance (24 900 FCFA/mois) ajoute le module ménage complet, la comptabilité et jusqu'à 35 unités. Le plan Entreprise (54 900 FCFA/mois) ajoute les établissements illimités, la comptabilité complète, le portail client complet, l'accès API et un support dédié 24/7."
-                  : "The Essentiel plan (9,900 XOF/month) suits up to 1 establishment with 1 admin and 1 receptionist. The Croissance plan (24,900 XOF/month) adds the full cleaning module, accounting and up to 35 units. The Entreprise plan (54,900 XOF/month) adds unlimited establishments, full accounting, the full client portal, API access and dedicated 24/7 support.",
-            },
-            {
               q: lang === "fr" ? "Comment mes clients paient-ils ?" : "How do my clients pay?",
               a:
                 lang === "fr"
@@ -790,10 +783,6 @@ export function HomePage() {
                 lang === "fr"
                   ? "Oui. Vos informations et celles de vos clients sont protégées et ne sont jamais visibles par un autre établissement."
                   : "Yes. Your information and your clients' data are protected and never visible to other establishments.",
-            },
-            {
-              q: lang === "fr" ? "Puis-je annuler mon abonnement ?" : "Can I cancel my subscription?",
-              a: lang === "fr" ? "Oui, sans engagement ni pénalité." : "Yes, no commitment or penalty.",
             },
             {
               q: lang === "fr" ? "Combien de temps pour apprendre ?" : "How long to learn?",
