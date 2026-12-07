@@ -3,10 +3,9 @@ export type AdStatus = "draft" | "pending_payment" | "active" | "expired" | "rej
 export type AdAudience = "all" | "tourists" | "locals" | "business";
 
 /**
- * Remise accordée à la formule Entreprise sur les campagnes publicitaires.
- * 0.5 = -50 %. Les autres forfaits paient le tarif plein.
+ * Les campagnes publicitaires ont un tarif fixe indépendant des forfaits.
  */
-export const AD_ENTERPRISE_DISCOUNT = 0.5;
+export const AD_ENTERPRISE_DISCOUNT = 0;
 
 export interface AdDurationOption {
   days: number;
@@ -41,8 +40,7 @@ export function getAdDiscountRate(_plan?: string | null): number {
 }
 
 /**
- * Tarif d'une campagne pour une durée donnée, remise Entreprise incluse.
- * Sans forfait fourni (ou forfait non Entreprise), retourne le tarif plein.
+ * Tarif d'une campagne pour une durée donnée, indépendant des forfaits.
  */
 export function getAdCampaignPrice(durationDays: number, plan?: string | null): number {
   const base = PRICE_BY_DAYS[durationDays] ?? 0;
@@ -52,9 +50,7 @@ export function getAdCampaignPrice(durationDays: number, plan?: string | null): 
 }
 
 /**
- * Montants acceptables pour une durée : tarif plein et tarif remisé.
- * Sert à valider un paiement déclaré même si le forfait a changé entre la
- * création de la campagne et la déclaration du règlement.
+ * Montant accepté pour une campagne : tarif standard, sans remise de forfait.
  */
 export function getValidAdCampaignAmounts(durationDays: number): number[] {
   const base = PRICE_BY_DAYS[durationDays];
