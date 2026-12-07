@@ -698,7 +698,7 @@ export default function EmployeesPage() {
                         <Badge variant={emp.role === "admin_residence" ? "info" : emp.role === "menagere" ? "theme" : "default"}>
                           {getRoleLabel(emp.role)}
                         </Badge>
-                        {canAccessPlanFeature(plan, "hrModule") && (
+                        {hasHrAccess && (
                           <div className="mt-1">
                             {hrLinkedUserIds.has(emp.id) ? (
                               <Badge variant="theme" className="text-[10px] gap-1 px-1.5 py-0.5"><IdCard className="w-3 h-3" /> Dossier RH</Badge>
