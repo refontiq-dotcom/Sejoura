@@ -12,7 +12,7 @@ import { Modal } from "@/components/ui/modal";
 import { Input } from "@/components/ui/input";
 import { createClient } from "@/lib/supabase/client";
 import { TableSkeleton } from "@/components/ui/skeletons";
-import { formatDate, canAccessPlanFeature, getRoleLabel, translateRpcError } from "@/lib/utils";
+import { formatDate, getRoleLabel, translateRpcError } from "@/lib/utils";
 import { useCurrentUser } from "@/contexts/current-user-context";
 import {
   IdCard,
@@ -20,7 +20,6 @@ import {
   Search,
   Pencil,
   Trash2,
-  Lock,
   Phone,
   Mail,
   Building2,
@@ -114,7 +113,7 @@ function HrPageContent() {
   async function loadData() {
     try {
       const supabase = createClient();
-      // tenantId, currentUserId et plan viennent désormais du contexte
+      // tenantId et currentUserId viennent désormais du contexte
       // partagé (déjà chargés par le layout) — plus besoin de revérifier
       // la session ni de rappeler la table users ici.
       if (!tenantId) return;
