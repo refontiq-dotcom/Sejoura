@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback, useMemo, memo } from "react";
-import { Bell, Moon, Sun, Search,  Menu, Crown, Lightbulb, LogOut, Settings, CreditCard, Building2, ChevronDown, Check, HelpCircle, Bug, Wand2, MoreVertical, Volume2, VolumeX, Wifi, WifiOff, Languages, CalendarCheck, DoorOpen, User, Users, Loader2 } from "lucide-react";
+import { Bell, Moon, Sun, Search,  Menu, Lightbulb, LogOut, Settings, Building2, ChevronDown, Check, HelpCircle, Bug, Wand2, MoreVertical, Volume2, VolumeX, Wifi, WifiOff, Languages, CalendarCheck, DoorOpen, User, Users, Loader2 } from "lucide-react";
 import { useTheme } from "@/components/providers/theme-provider";
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
@@ -192,7 +192,7 @@ function ResidenceSwitcher() {
   );
 }
 
-function HeaderImpl({ title, subtitle, onMenuClick, userName, userRole, userEmail, avatarUrl, companyName, plan, scrolled = false, tenantId = "", onOpenOnboarding, isVisitor = false, onRequireAuth }: HeaderProps) {
+function HeaderImpl({ title, subtitle, onMenuClick, userName, userRole, userEmail, avatarUrl, companyName, scrolled = false, tenantId = "", onOpenOnboarding, isVisitor = false, onRequireAuth }: HeaderProps) {
   const { theme, toggleTheme } = useTheme();
   const { lang, setLang } = useLanguage();
   const t = translations[lang].header;
