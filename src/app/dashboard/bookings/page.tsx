@@ -59,7 +59,6 @@ import {
   Info,
   Wallet,
   CheckCircle2,
-  Gem,
 } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { getActiveAssignmentId } from "@/lib/assignments";
@@ -239,7 +238,7 @@ export default function BookingsPage() {
   const [expandedTimelineBookingId, setExpandedTimelineBookingId] = useState<string | null>(null);
   // Scores de réputation (vue client_profiles) pour le badge du drawer client
   const [clientProfiles, setClientProfiles] = useState<Record<string, { score: number; tier: ClientScoreTier }>>({});
-  // Fiche intelligente réservée à la formule Entreprise
+  // Fiche intelligente du client
   const [hasClientProfiles, setHasClientProfiles] = useState(false);
   const [invoiceModalOpen, setInvoiceModalOpen] = useState(false);
   const [selectedBookingForInvoice, setSelectedBookingForInvoice] = useState<(Booking & { client?: Client; room?: Room; room_type?: RoomType }) | null>(null);
@@ -250,7 +249,7 @@ export default function BookingsPage() {
   const invoicePdfBlobUrlRef = useRef<string | null>(null);
 
   // Génère (ou réutilise) l'accès client sécurisé d'une réservation.
-  // Formule Entreprise uniquement — sinon, propose l'upgrade.
+  // Le portail client complet est accessible à tous les établissements.
   async function ensureClientAccess(b: Booking & { client?: Client; room?: Room; room_type?: RoomType }) {
     setPortalLoading(true);
     try {
@@ -411,7 +410,7 @@ export default function BookingsPage() {
   async function loadInitData() {
     try {
       const supabase = createClient();
-      // tenantId, userId et plan viennent désormais du contexte partagé
+      // tenantId et userId viennent désormais du contexte partagé
       // (déjà chargés par le layout) — plus besoin de revérifier la session.
       if (!tenantId || !user) return;
       const userData = user;
@@ -436,7 +435,7 @@ export default function BookingsPage() {
       if (clientData) setClients(clientData as unknown as Client[]);
 
       // Scores de réputation (vue client_profiles) pour le badge du drawer —
-      // réservé à la formule Entreprise.
+      // disponible pour tous les établissements.
       const hasClientProfiles = true;
       setHasClientProfiles(hasClientProfiles);
       if (hasClientProfiles) {
