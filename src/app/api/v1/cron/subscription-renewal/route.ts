@@ -34,7 +34,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      message: `Cron exécuté : ${result.expiringAlerts} alertes, ${result.expiredLocked} abonnements verrouillés.`,
+      message: "La gestion des forfaits est désactivée ; aucun compte ne sera verrouillé.",
       ...result,
     });
   } catch (error) {

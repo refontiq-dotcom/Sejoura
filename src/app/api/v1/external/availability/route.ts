@@ -3,9 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { isTrouvetouBookingRequest } from "@/lib/trouvetou/booking-auth";
 
 // GET /api/v1/external/availability
-// Consultation disponible pour tous les forfaits : aucun contrôle d'abonnement ici.
-// ──────────────────────────────────────────────────────────────────────────────
-// API externe (réservée au plan Entreprise). Authentification partenaire :
+// API externe accessible sans forfait. Authentification partenaire :
 //   Header `x-trouvetou-booking-secret` (Trouvetou) ou clé API externe historique.
 //
 // Deux modes :

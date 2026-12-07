@@ -18,7 +18,6 @@ import {
   getRoleLabel,
   isMobileMoney,
   MOBILE_MONEY_OPERATORS,
-  canAccessPlanFeature,
 } from "@/lib/utils";
 import { useCurrency } from "@/hooks/use-currency";
 import { useAccommodation } from "@/hooks/use-accommodation";
@@ -282,8 +281,6 @@ import {
   Download,
   Receipt,
   Eye,
-  Lock,
-  KeyRound,
   RefreshCw,
   Search,
   Users,
@@ -1002,7 +999,7 @@ export default function AccountingPage() {
   const [usersById, setUsersById] = useState<Record<string, string>>({});
   const [rolesById, setRolesById] = useState<Record<string, string>>({});
 
-  const { user, tenantId, plan, requireAuth } = useCurrentUser();
+  const { user, tenantId, requireAuth } = useCurrentUser();
   const userId = user?.id || "";
 
   const [activeTab, setActiveTab] = useState<TabKey>("overview");
@@ -1108,7 +1105,7 @@ export default function AccountingPage() {
   async function loadData(accId?: string) {
     try {
       const supabase = createClient();
-      // tenantId, userId et plan viennent désormais du contexte partagé
+      // tenantId et userId viennent désormais du contexte partagé
       // (déjà chargés par le layout) — plus besoin de revérifier la session.
       if (!tenantId) return;
 
@@ -1686,18 +1683,10 @@ export default function AccountingPage() {
     }));
   }, [filteredPayments, filteredExpenses, startDate, endDate]);
 
-  const hasAccess = canAccessPlanFeature(plan, "advancedAccounting");
 
-  // Garde-fou : bloque toute action de la comptabilité avancée pour les
-  // plans non autorisés et propose la formule qui la débloque, au lieu de
-  // laisser le bouton exécuter l'action (qui échouerait de toute façon
-  // côté serveur pour le rapport financier).
+  // Toutes les fonctions comptables sont accessibles aux administrateurs.
   function requireAdvancedAccounting(): boolean {
-    if (hasAccess) return true;
-    toast.error(
-      "La comptabilité avancée (dépenses, factures, bénéfice net, journal d'audit) est réservée à la formule Entreprise. Passez à la formule supérieure pour la débloquer."
-    );
-    return false;
+    return true;
   }
 
   // ============================================================================
@@ -2131,28 +2120,7 @@ export default function AccountingPage() {
 
   return (
     <div className="space-y-3 animate-fade-in relative">
-      {!hasAccess && (
-        <Card className="p-4 border-amber-200 bg-amber-50 dark:bg-amber-900/20 dark:border-amber-800 mb-4">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center flex-shrink-0">
-                <Lock className="w-5 h-5 text-amber-600 dark:text-amber-400" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">Module comptabilité avancée</p>
-                <p className="text-xs text-amber-600 dark:text-amber-400">
-                  Réservé à la formule Entreprise : dépenses, charges, recettes, factures, journal d&apos;audit et suivi client.
-                </p>
-              </div>
-            </div>
-            <Button size="sm" onClick={() => router.push("/dashboard/subscription")} className="w-full sm:w-auto justify-center">
-              <KeyRound className="w-4 h-4" /> Débloquer avec Entreprise
-            </Button>
-          </div>
-        </Card>
-      )}
-
-      <div className={!hasAccess ? "opacity-70" : ""}>
+      <div>
         {/* En-tête */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>

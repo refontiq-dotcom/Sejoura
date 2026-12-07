@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback, useMemo, memo } from "react";
-import { Bell, Moon, Sun, Search,  Menu, Crown, Lightbulb, LogOut, Settings, CreditCard, Building2, ChevronDown, Check, HelpCircle, Bug, Wand2, MoreVertical, Volume2, VolumeX, Wifi, WifiOff, Languages, CalendarCheck, DoorOpen, User, Users, Loader2 } from "lucide-react";
+import { Bell, Moon, Sun, Search,  Menu, Lightbulb, LogOut, Settings, Building2, ChevronDown, Check, HelpCircle, Bug, Wand2, MoreVertical, Volume2, VolumeX, Wifi, WifiOff, Languages, CalendarCheck, DoorOpen, User, Users, Loader2 } from "lucide-react";
 import { useTheme } from "@/components/providers/theme-provider";
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
@@ -11,7 +11,6 @@ import { useNotifications, type NotificationItem } from "@/contexts/notification
 import { translations, type Lang } from "@/lib/translations";
 import { LOGIN_ROUTE, EMPLOYEE_LOGIN_ROUTE } from "@/lib/routes";
 import { useAccommodation } from "@/hooks/use-accommodation";
-import { getPlanLabel } from "@/lib/utils";
 import { IdeaSubmissionModal } from "@/components/dashboard/idea-box";
 import type { FeatureRequestCategory } from "@/types/database";
 
@@ -25,8 +24,6 @@ interface HeaderProps {
   avatarUrl?: string | null;
   lastLogin?: string | null;
   companyName?: string;
-  plan?: string;
-  monthlyPrice?: number;
   scrolled?: boolean;
   tenantId?: string;
   onOpenOnboarding?: () => void;
@@ -195,7 +192,7 @@ function ResidenceSwitcher() {
   );
 }
 
-function HeaderImpl({ title, subtitle, onMenuClick, userName, userRole, userEmail, avatarUrl, companyName, plan, scrolled = false, tenantId = "", onOpenOnboarding, isVisitor = false, onRequireAuth }: HeaderProps) {
+function HeaderImpl({ title, subtitle, onMenuClick, userName, userRole, userEmail, avatarUrl, companyName, scrolled = false, tenantId = "", onOpenOnboarding, isVisitor = false, onRequireAuth }: HeaderProps) {
   const { theme, toggleTheme } = useTheme();
   const { lang, setLang } = useLanguage();
   const t = translations[lang].header;
@@ -216,7 +213,6 @@ function HeaderImpl({ title, subtitle, onMenuClick, userName, userRole, userEmai
   const profileRef = useRef<HTMLDivElement>(null);
   const helpRef = useRef<HTMLDivElement>(null);
   const moreMenuRef = useRef<HTMLDivElement>(null);
-  const planLabel = getPlanLabel(plan || "free");
   const isAdminRole = userRole === "admin_residence" || userRole === "super_admin";
   const { activeAccommodation, accommodations } = useAccommodation();
   const { notifications, unreadCount, markAsRead, markAllAsRead, soundEnabled, setSoundEnabled } = useNotifications();
@@ -769,20 +765,9 @@ function HeaderImpl({ title, subtitle, onMenuClick, userName, userRole, userEmai
                   </p>
                 </div>
 
-                {/* Section 2 : Plan actuel + liens Paramètres / Abonnement
-                    (réservée à l'administrateur — les employés ne doivent pas
-                    voir l'abonnement) */}
+                {/* Section 2 : Paramètres du compte */}
                 {!isVisitor && isAdminRole && (
                   <div className="border-t border-[var(--border)] p-2.5 space-y-1">
-                    <div className="flex items-center gap-2 px-2.5 py-2 rounded-lg bg-[var(--muted)]">
-                      <div className="w-7 h-7 rounded-md bg-[var(--primary-color,#0C1C33)] flex items-center justify-center flex-shrink-0">
-                        <Crown className="w-3.5 h-3.5 text-white" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-[10px] text-[var(--muted-foreground)]">{t.currentPlan}</p>
-                        <p className="text-xs font-semibold text-[var(--foreground)] capitalize">{planLabel}</p>
-                      </div>
-                    </div>
                     <button
                       onClick={() => { setProfileOpen(false); router.push("/dashboard/settings"); }}
                       className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[var(--foreground)] hover:bg-[var(--muted-hover)] transition-colors"
@@ -802,13 +787,6 @@ function HeaderImpl({ title, subtitle, onMenuClick, userName, userRole, userEmai
                         {t.gettingStarted}
                       </button>
                     )}
-                    <button
-                      onClick={() => { setProfileOpen(false); router.push("/dashboard/subscription"); }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[var(--foreground)] hover:bg-[var(--muted-hover)] transition-colors"
-                    >
-                      <CreditCard className="w-3.5 h-3.5 text-[var(--muted-foreground)]" />
-                      {t.subscription}
-                    </button>
                   </div>
                 )}
 

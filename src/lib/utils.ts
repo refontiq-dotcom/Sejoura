@@ -2,7 +2,7 @@
 // SÉJOURA — Utilitaires globaux
 // ============================================================================
 
-import { canAccessFeature, getPlanLimits as getNormalizedPlanLimits, getPlanPrice as getNormalizedPlanPrice, normalizePlan } from "@/lib/subscription-plans";
+import { canAccessFeature, getPlanLimits as getNormalizedPlanLimits, getPlanPrice as getNormalizedPlanPrice } from "@/lib/subscription-plans";
 import { formatPrice } from "@/lib/currencyConverter";
 import { type Lang } from "./translations";
 
@@ -245,23 +245,11 @@ export function getRoleLabel(role: string, lang: Lang = "fr"): string {
 }
 
 /**
- * Retourne le libellé d'un plan d'abonnement
+ * Retourne le libellé d'accès à Séjoura
  */
-export function getPlanLabel(plan: string, lang: Lang = "fr"): string {
-  const normalized = normalizePlan(plan);
-  const labels: Record<string, Record<string, string>> = {
-    free: { fr: "Gratuit", en: "Free" },
-    trial: { fr: "Essai gratuit", en: "Free trial" },
-    standard: { fr: "Essentiel", en: "Essentiel" },
-    essentiel: { fr: "Essentiel", en: "Essentiel" },
-    croissance: { fr: "Croissance", en: "Growth" },
-    growth: { fr: "Croissance", en: "Growth" },
-    enterprise: { fr: "Entreprise", en: "Enterprise" },
-    entreprise: { fr: "Entreprise", en: "Enterprise" },
-  };
-  return labels[normalized]?.[lang] || plan;
+export function getPlanLabel(_plan: string, lang: Lang = "fr"): string {
+  return lang === "fr" ? "Accès complet" : "Full access";
 }
-
 /**
  * Retourne le libellé d'un statut d'abonnement (paiement semi-automatisé)
  */
@@ -431,14 +419,14 @@ export function getRoomStatusChartColor(status: string): string {
 }
 
 /**
- * Retourne le prix mensuel d'un plan en FCFA
+ * Retourne le prix mensuel d'un forfait (toujours nul : forfaits supprimés)
  */
 export function getPlanPrice(plan: string): number {
   return getNormalizedPlanPrice(plan);
 }
 
 /**
- * Retourne les limites d'un plan
+ * Retourne les limites d'usage (illimitées)
  */
 export function getPlanLimits(plan: string): {
   maxAccommodations: number | null;
@@ -449,7 +437,7 @@ export function getPlanLimits(plan: string): {
   hasMultiResidences: boolean;
 } {
   const limits = getNormalizedPlanLimits(plan);
-  // maxUsers = null signifie « illimité » (plan Entreprise) : on le préserve.
+  // Les limites de forfait sont supprimées : null signifie illimité.
   return {
     maxAccommodations: limits.maxAccommodations,
     maxAdmins: limits.maxUsers,

@@ -1,14 +1,11 @@
-import { normalizePlan } from "@/lib/subscription-plans";
-
 export type AdStatus = "draft" | "pending_payment" | "active" | "expired" | "rejected";
 
 export type AdAudience = "all" | "tourists" | "locals" | "business";
 
 /**
- * Remise accordée à la formule Entreprise sur les campagnes publicitaires.
- * 0.5 = -50 %. Les autres forfaits paient le tarif plein.
+ * Les campagnes publicitaires ont un tarif fixe indépendant des forfaits.
  */
-export const AD_ENTERPRISE_DISCOUNT = 0.5;
+export const AD_ENTERPRISE_DISCOUNT = 0;
 
 export interface AdDurationOption {
   days: number;
@@ -37,14 +34,13 @@ export const AD_AUDIENCE_OPTIONS: { value: AdAudience; label: string; hint: stri
   { value: "business", label: "Voyageurs d'affaires", hint: "Déplacements professionnels" },
 ];
 
-/** Taux de remise publicité appliqué au forfait (0 = tarif plein). */
-export function getAdDiscountRate(plan?: string | null): number {
-  return normalizePlan(plan) === "entreprise" ? AD_ENTERPRISE_DISCOUNT : 0;
+/** Les tarifs publicitaires ne dépendent plus d'un forfait. */
+export function getAdDiscountRate(_plan?: string | null): number {
+  return 0;
 }
 
 /**
- * Tarif d'une campagne pour une durée donnée, remise Entreprise incluse.
- * Sans forfait fourni (ou forfait non Entreprise), retourne le tarif plein.
+ * Tarif d'une campagne pour une durée donnée, indépendant des forfaits.
  */
 export function getAdCampaignPrice(durationDays: number, plan?: string | null): number {
   const base = PRICE_BY_DAYS[durationDays] ?? 0;
@@ -54,9 +50,7 @@ export function getAdCampaignPrice(durationDays: number, plan?: string | null): 
 }
 
 /**
- * Montants acceptables pour une durée : tarif plein et tarif remisé.
- * Sert à valider un paiement déclaré même si le forfait a changé entre la
- * création de la campagne et la déclaration du règlement.
+ * Montant accepté pour une campagne : tarif standard, sans remise de forfait.
  */
 export function getValidAdCampaignAmounts(durationDays: number): number[] {
   const base = PRICE_BY_DAYS[durationDays];

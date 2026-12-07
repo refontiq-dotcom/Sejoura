@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 import { Input } from "@/components/ui/input";
 import { createClient } from "@/lib/supabase/client";
-import { getPlanLimits, getPlanLabel } from "@/lib/utils";
+
 import { useCurrency } from "@/hooks/use-currency";
 import { SUPPORTED_COUNTRIES, SUPPORTED_CURRENCIES } from "@/lib/countries";
 import { Building2, Plus, MapPin, Phone, BedDouble, Loader2, Lock, Trash2, Edit2, Globe, Coins, ArrowUpDown } from "lucide-react";
@@ -23,7 +23,7 @@ export default function ResidencesPage() {
   const searchParams = useSearchParams();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const { user, tenantId, plan, requireAuth } = useCurrentUser();
+  const { user, tenantId, requireAuth } = useCurrentUser();
   const { fmt } = useCurrency();
   const isReadOnly = user?.role === "receptionniste";
   const [residences, setResidences] = useState<Accommodation[]>([]);
@@ -87,7 +87,7 @@ export default function ResidencesPage() {
     if (!silent) setLoading(true);
     try {
       const supabase = createClient();
-      // tenantId, role et plan viennent désormais du contexte partagé
+      // tenantId et role viennent désormais du contexte partagé
       // (déjà chargés par le layout) — plus besoin de revérifier la
       // session ni de rappeler la table users ici.
       if (!tenantId) return;
@@ -139,11 +139,6 @@ export default function ResidencesPage() {
   async function openAddModal() {
     if (!requireAuth("/dashboard/residences?add=1")) return;
     if (isReadOnly) return;
-    const limits = plan ? getPlanLimits(plan) : null;
-    if (limits?.maxAccommodations != null && residences.length >= limits.maxAccommodations) {
-      toast.error(`Votre plan ${getPlanLabel(plan)} est limité à ${limits.maxAccommodations} établissement${limits.maxAccommodations > 1 ? "s" : ""}. Passez au plan Entreprise pour des établissements illimités.`);
-      return;
-    }
 
     // Le nom saisi pendant l'inscription est conservé dans les métadonnées
     // du compte. Il ne sert de préremplissage que pour le premier
@@ -241,7 +236,7 @@ export default function ResidencesPage() {
       const supabase = createClient();
       // Un nouveau compte peut être authentifié avant que son espace (tenant)
       // soit provisionné. Dans ce cas, l'API d'inscription crée de façon
-      // idempotente le tenant, l'abonnement, le profil et le premier établissement.
+      // idempotente le tenant, le profil et le premier établissement.
       if (!tenantId && !editingResidence) {
         const fullName = user?.full_name?.trim();
         if (!fullName) {
@@ -258,7 +253,6 @@ export default function ResidencesPage() {
             residenceLocation: [formData.address.trim(), formData.city.trim()].filter(Boolean).join(", ") || "À renseigner",
             country: formData.country,
             phone: formData.contact_phone.trim(),
-            plan: plan || "free",
           }),
         });
         const registrationResult = await registrationResponse.json().catch(() => ({}));
@@ -352,7 +346,6 @@ export default function ResidencesPage() {
     );
   }
 
-  const limits = getPlanLimits(plan);
   const setupCandidateId =
     residences.find((residence) => (roomsCount[residence.id] || 0) === 0)?.id ?? null;
 
@@ -364,7 +357,6 @@ export default function ResidencesPage() {
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Établissements</h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 dark:text-slate-500 mt-1">
             {residences.length} établissement{residences.length > 1 ? "s" : ""}
-            {limits.maxAccommodations !== null && ` / ${limits.maxAccommodations} max`}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -384,14 +376,12 @@ export default function ResidencesPage() {
           </div>
         <Button 
           onClick={openAddModal}
-          disabled={isReadOnly || !!(plan && limits.maxAccommodations !== null && residences.length >= limits.maxAccommodations)}
+          disabled={isReadOnly}
           className="flex-shrink-0"
           size="sm"
         >
           {isReadOnly ? (
             <><Lock className="w-4 h-4" /> <span className="hidden sm:inline">Lecture seule</span></>
-          ) : plan && limits.maxAccommodations !== null && residences.length >= limits.maxAccommodations ? (
-            <><Lock className="w-4 h-4" /> <span className="hidden sm:inline">Limite atteinte</span></>
           ) : (
             <><Plus className="w-4 h-4" /> <span className="hidden sm:inline">Ajouter un établissement</span></>
           )}
@@ -399,17 +389,6 @@ export default function ResidencesPage() {
         </div>
       </div>
 
-      {/* Limite plan */}
-      {plan && limits.maxAccommodations !== null && residences.length >= limits.maxAccommodations && (
-        <div className="flex items-center gap-3 p-3 rounded-lg bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800">
-          <Lock className="w-5 h-5 text-orange-600 flex-shrink-0" />
-          <div className="flex-1">
-            <p className="text-sm font-medium text-orange-800 dark:text-orange-300">Limite du plan {getPlanLabel(plan)} atteinte</p>
-            <p className="text-xs text-orange-600 dark:text-orange-400">Passez au plan Entreprise pour des établissements illimités.</p>
-          </div>
-          <Button size="sm" variant="primary" onClick={() => router.push("/dashboard/subscription")}>Mettre à niveau</Button>
-        </div>
-      )}
 
       {/* Aide contextuelle : P1 si aucun établissement, P2 si l'étape suivante est la configuration des chambres. */}
       {residences.length > 0 && Object.values(roomsCount).reduce((sum, count) => sum + count, 0) === 0 && (

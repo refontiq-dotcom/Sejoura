@@ -7,8 +7,7 @@ import { checkRateLimit, getRateLimitKey } from "@/lib/rate-limit";
  *
  * Route publique : valide un token d'accès client et retourne l'état + les
  * données du séjour (via la fonction RPC SECURITY DEFINER get_client_stay).
- * Ne retourne aucune donnée sensible et refuse tout accès hors formule
- * Entreprise.
+ * Ne retourne aucune donnée sensible. Le portail complet est accessible sans forfait.
  */
 export async function GET(request: Request) {
   try {

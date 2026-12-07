@@ -5,7 +5,7 @@ import type { User } from "@/types/database";
 
 // ─────────────────────────────────────────────────────────────────────────
 // Contexte partagé : qui est connecté, à quel établissement il appartient,
-// et quel plan est actif. Le layout du dashboard (src/app/dashboard/
+// et l'accès complet dont il bénéficie. Le layout du dashboard (src/app/dashboard/
 // layout.tsx) est le SEUL endroit qui interroge Supabase pour ces infos —
 // ce contexte se contente de les redistribuer aux pages, pour leur éviter
 // de refaire un aller-retour "qui êtes-vous ?" à chaque navigation.
@@ -23,7 +23,7 @@ export type CurrentUserContextValue = {
   user: User | null;
   /** Raccourci pratique — équivalent à user?.tenant_id ?? "" */
   tenantId: string;
-  /** Plan d'abonnement actif du tenant (ex: "essentiel", "croissance", "entreprise") */
+  /** Champ de compatibilité historique : tous les tenants ont un accès complet sans forfait. */
   plan: string;
   /** true tant que le layout charge encore la session/l'utilisateur */
   loading: boolean;
@@ -46,7 +46,7 @@ export function CurrentUserProvider({
 }
 
 /**
- * Utilisateur, tenant et plan actuels — déjà chargés par le layout.
+ * Utilisateur et tenant actuels — déjà chargés par le layout. Le champ plan reste historique.
  * À utiliser dans les pages du dashboard à la place d'un nouvel appel à
  * supabase.auth.getSession() + une requête sur la table users.
  */

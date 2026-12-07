@@ -42,7 +42,6 @@ const messages: Record<Lang, Record<string, string>> = {
     // Header
     navFeatures: "Fonctionnalités",
     navModules: "Modules",
-    navPricing: "Tarifs",
     navFaq: "FAQ",
     contactTeam: "Contacter l'équipe",
     // Hero
@@ -80,7 +79,7 @@ const messages: Record<Lang, Record<string, string>> = {
     loginBtn: "Se connecter",
     confirmPassword: "Confirmer le mot de passe",
     signUpBtn: "S'inscrire",
-    noCardRequired: "30 jours d’essai gratuit · Sans carte bancaire.",
+    noCardRequired: "Accès complet à toutes les fonctionnalités. Aucun forfait.",
     acceptTerms: "J'accepte les",
     terms: "CGU",
     privateInfo: "Vos informations restent privées",
@@ -124,13 +123,11 @@ const messages: Record<Lang, Record<string, string>> = {
     menuToggle: "Ouvrir le menu",
     features: "Fonctionnalités",
     modules: "Modules",
-    pricing: "Tarifs",
     faq: "FAQ",
   },
   en: {
     navFeatures: "Features",
     navModules: "Modules",
-    navPricing: "Pricing",
     navFaq: "FAQ",
     contactTeam: "Contact Team",
     badge: "All-in-one solution for hotels & residences",
@@ -164,7 +161,7 @@ const messages: Record<Lang, Record<string, string>> = {
     loginBtn: "Sign in",
     confirmPassword: "Confirm password",
     signUpBtn: "Sign up",
-    noCardRequired: "30-day free trial · No credit card required.",
+    noCardRequired: "Full access to every feature. No subscription plans.",
     acceptTerms: "I accept the",
     terms: "Terms",
     privateInfo: "Your information stays private",
@@ -205,7 +202,6 @@ const messages: Record<Lang, Record<string, string>> = {
     menuToggle: "Open menu",
     features: "Features",
     modules: "Modules",
-    pricing: "Pricing",
     faq: "FAQ",
   },
 };
@@ -214,7 +210,7 @@ function isValidEmail(email: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
-type SectionName = "Fonctionnalités" | "Modules" | "Tarifs" | "FAQ" | null;
+type SectionName = "Fonctionnalités" | "Modules" | "FAQ" | null;
 
 export function HomePage() {
   const router = useRouter();
@@ -663,8 +659,8 @@ export function HomePage() {
         </ul>
         <p className="text-xs text-slate-500 dark:text-[#a0a0a0] border-t border-slate-200 dark:border-[#404040] pt-3">
           {lang === "fr"
-            ? "Toutes ces fonctionnalités sont incluses dans chaque plan, dès l'essai gratuit."
-            : "All these features are included in every plan, from the free trial."}
+            ? "Toutes les fonctionnalités sont accessibles, sans forfait ni limite liée à un abonnement."
+            : "Every feature is available, with no subscription plan or plan-based limits."}
         </p>
       </div>
     ),
@@ -737,129 +733,6 @@ export function HomePage() {
         </ul>
       </div>
     ),
-    Tarifs: (
-      <div className="space-y-5">
-        <h4 className="font-bold text-blue-600 dark:text-blue-400 text-base mb-3 border-b border-slate-200 dark:border-[#404040] pb-2">
-          {lang === "fr" ? "Des tarifs simples. Zéro piège." : "Simple pricing. No tricks."}
-        </h4>
-        <div className="flex items-start gap-2 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 rounded-xl px-4 py-3 text-sm text-emerald-800 dark:text-emerald-300 mb-5">
-          <Check className="w-4 h-4 mt-0.5 shrink-0" />
-          <span>
-            {lang === "fr"
-              ? "1 mois offert à l'inscription, sans carte bancaire. Annulable à tout moment."
-              : "1 month free at signup, no credit card required. Cancel anytime."}
-          </span>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {/* Essentiel */}
-          <div className="bg-slate-50 dark:bg-[#262626]/60 p-6 rounded-2xl border border-slate-200 dark:border-[#404040]">
-            <h5 className="font-black text-slate-900 dark:text-[#e8e8e8] text-xl">
-              {lang === "fr" ? "Essentiel" : "Essentiel"}
-            </h5>
-            <p className="text-slate-500 dark:text-[#a0a0a0] text-xs mb-4">
-              {lang === "fr" ? "1 établissement maximum" : "Up to 1 establishment"}
-            </p>
-            <div className="text-3xl font-black text-blue-600 dark:text-blue-400 mb-4">
-              9 900 F <span className="text-xs font-semibold text-slate-500">/mois</span>
-            </div>
-            <ul className="text-sm space-y-3 text-slate-700 dark:text-[#c0c0c0]">
-              <li className="flex items-start">
-                <Check className="w-4 h-4 text-emerald-500 mt-0.5 mr-2 shrink-0" />
-                {lang === "fr" ? "1 admin + 1 réceptionniste" : "1 admin + 1 receptionist"}
-              </li>
-              <li className="flex items-start">
-                <Check className="w-4 h-4 text-emerald-500 mt-0.5 mr-2 shrink-0" />
-                {lang === "fr" ? "10 unités maximum" : "Up to 10 units"}
-              </li>
-              <li className="flex items-start">
-                <Check className="w-4 h-4 text-emerald-500 mt-0.5 mr-2 shrink-0" />
-                {lang === "fr" ? "Réservations et check-in/out" : "Reservations and check-in/out"}
-              </li>
-              <li className="flex items-start">
-                <Check className="w-4 h-4 text-emerald-500 mt-0.5 mr-2 shrink-0" />
-                {lang === "fr" ? "Zéro frais d'installation" : "Zero setup fee"}
-              </li>
-            </ul>
-          </div>
-          {/* Croissance */}
-          <div className="bg-emerald-50 dark:bg-emerald-900/20 p-6 rounded-2xl border-2 border-emerald-500 shadow-lg shadow-emerald-100 dark:shadow-emerald-900/20 relative">
-            <span className="absolute -top-3 left-6 bg-emerald-500 text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">
-              {lang === "fr" ? "Le plus choisi" : "Most chosen"}
-            </span>
-            <h5 className="font-black text-slate-900 dark:text-[#e8e8e8] text-xl mt-1">
-              {lang === "fr" ? "Croissance" : "Growth"}
-            </h5>
-            <p className="text-slate-500 dark:text-[#a0a0a0] text-xs mb-4">
-              {lang === "fr" ? "Jusqu'à 35 unités & module ménage" : "Up to 35 units & cleaning module"}
-            </p>
-            <div className="text-3xl font-black text-emerald-600 dark:text-emerald-400 mb-4">
-              24 900 F <span className="text-xs font-semibold text-slate-500">/mois</span>
-            </div>
-            <ul className="text-sm space-y-3 text-slate-700 dark:text-[#c0c0c0]">
-              <li className="flex items-start">
-                <Check className="w-4 h-4 text-emerald-600 mt-0.5 mr-2 shrink-0" />
-                {lang === "fr" ? "35 unités & 5 comptes système" : "35 units & 5 system accounts"}
-              </li>
-              <li className="flex items-start">
-                <Check className="w-4 h-4 text-emerald-600 mt-0.5 mr-2 shrink-0" />
-                {lang === "fr" ? "Module ménage complet (pool, timers)" : "Full cleaning module (pool, timers)"}
-              </li>
-              <li className="flex items-start">
-                <Check className="w-4 h-4 text-emerald-600 mt-0.5 mr-2 shrink-0" />
-                {lang === "fr" ? "Comptabilité (factures + export mensuel)" : "Accounting (invoices + monthly export)"}
-              </li>
-              <li className="flex items-start">
-                <Check className="w-4 h-4 text-emerald-600 mt-0.5 mr-2 shrink-0" />
-                {lang === "fr" ? "Portail client en consultation" : "Read-only client portal"}
-              </li>
-              <li className="flex items-start">
-                <Check className="w-4 h-4 text-emerald-600 mt-0.5 mr-2 shrink-0" />
-                {lang === "fr" ? "Module RH (dossiers employés, contrats)" : "HR module (employee records, contracts)"}
-              </li>
-            </ul>
-          </div>
-          {/* Entreprise */}
-          <div className="bg-blue-50 dark:bg-blue-900/20 p-6 rounded-2xl border-2 border-blue-500 shadow-lg shadow-blue-100 dark:shadow-blue-900/20 relative">
-            <h5 className="font-black text-slate-900 dark:text-[#e8e8e8] text-xl">
-              Entreprise
-            </h5>
-            <p className="text-slate-500 dark:text-[#a0a0a0] text-xs mb-4">
-              {lang === "fr" ? "Établissements illimités & API" : "Unlimited establishments & API"}
-            </p>
-            <div className="text-3xl font-black text-blue-600 dark:text-blue-400 mb-4">
-              54 900 F <span className="text-xs font-semibold text-slate-500">/mois</span>
-            </div>
-            <ul className="text-sm space-y-3 text-slate-700 dark:text-[#c0c0c0]">
-              <li className="flex items-start">
-                <Check className="w-4 h-4 text-blue-600 mt-0.5 mr-2 shrink-0" />
-                {lang === "fr" ? "Établissements & utilisateurs illimités" : "Unlimited establishments & users"}
-              </li>
-              <li className="flex items-start">
-                <Check className="w-4 h-4 text-blue-600 mt-0.5 mr-2 shrink-0" />
-                {lang === "fr" ? "Comptabilité complète & bénéfice net" : "Full accounting & net profit"}
-              </li>
-              <li className="flex items-start">
-                <Check className="w-4 h-4 text-blue-600 mt-0.5 mr-2 shrink-0" />
-                {lang === "fr" ? "Portail client complet & profil intelligent" : "Full client portal & smart profile"}
-              </li>
-              <li className="flex items-start">
-                <Check className="w-4 h-4 text-blue-600 mt-0.5 mr-2 shrink-0" />
-                {lang === "fr" ? "API & notifications WhatsApp" : "API & WhatsApp notifications"}
-              </li>
-              <li className="flex items-start">
-                <Check className="w-4 h-4 text-blue-600 mt-0.5 mr-2 shrink-0" />
-                {lang === "fr" ? "Rapports consolidés & support dédié 24/7" : "Consolidated reports & dedicated 24/7 support"}
-              </li>
-            </ul>
-          </div>
-        </div>
-        <p className="text-xs text-slate-500 dark:text-[#a0a0a0] text-center pt-2">
-          {lang === "fr"
-            ? "2 mois offerts sur l'engagement annuel, tous plans confondus."
-            : "2 months free on annual commitment, all plans."}
-        </p>
-      </div>
-    ),
     FAQ: (
       <div className="space-y-3">
         <h4 className="font-bold text-blue-600 dark:text-blue-400 text-base mb-4 border-b border-slate-200 dark:border-[#404040] pb-2">
@@ -875,39 +748,26 @@ export function HomePage() {
                   : "A simple software to manage your hotel or furnished residence: reservations, invoices, payments and staff, all in one place.",
             },
             {
-              q: lang === "fr" ? "Frais d'installation ?" : "Setup fees?",
+              q: lang === "fr" ? "Faut-il choisir un forfait ?" : "Do I need to choose a plan?",
               a:
                 lang === "fr"
-                  ? "Non. Séjoura ne facture aucun frais pour démarrer. Vous payez seulement votre abonnement mensuel."
-                  : "No. Séjoura charges no fees to start. You only pay your monthly subscription.",
+                  ? "Non. Séjoura ne facture ni frais d’installation ni abonnement. Certaines prestations externes ou options promotionnelles peuvent avoir leur propre tarif, affiché avant activation."
+                  : "No. Séjoura has no setup fee or subscription. Some external services or promotional options may have separate pricing, shown before activation.",
             },
-            {
-              q: lang === "fr" ? "L'essai gratuit dure combien de temps ?" : "How long is the free trial?",
-              a:
-                lang === "fr"
-                  ? "1 mois offert dès l'inscription, sans carte bancaire et sans engagement. À la fin de l'essai, vous choisissez l'offre Essentiel (9 900 FCFA/mois), Croissance (24 900 FCFA/mois) ou Entreprise (54 900 FCFA/mois)."
-                  : "1 month free at signup, no credit card and no commitment. At the end of the trial, you choose Essentiel (9,900 XOF/month), Croissance (24,900 XOF/month) or Entreprise (54,900 XOF/month).",
-            },
-            {
-              q: lang === "fr" ? "Différence entre les offres ?" : "Difference between the plans?",
-              a:
-                lang === "fr"
-                  ? "Le plan Essentiel (9 900 FCFA/mois) convient jusqu'à 1 établissement avec 1 admin et 1 réceptionniste. Le plan Croissance (24 900 FCFA/mois) ajoute le module ménage complet, la comptabilité et jusqu'à 35 unités. Le plan Entreprise (54 900 FCFA/mois) ajoute les établissements illimités, la comptabilité complète, le portail client complet, l'accès API et un support dédié 24/7."
-                  : "The Essentiel plan (9,900 XOF/month) suits up to 1 establishment with 1 admin and 1 receptionist. The Croissance plan (24,900 XOF/month) adds the full cleaning module, accounting and up to 35 units. The Entreprise plan (54,900 XOF/month) adds unlimited establishments, full accounting, the full client portal, API access and dedicated 24/7 support.",
-            },
+
             {
               q: lang === "fr" ? "Comment mes clients paient-ils ?" : "How do my clients pay?",
               a:
                 lang === "fr"
-                  ? "Vos clients paient en espèces ou par Mobile Money (Orange, MTN, Moov, Wave) directement avec vous — vous enregistrez le paiement dans Séjoura en un clic. Le paiement en ligne par vos clients arrivera bientôt avec le plan Entreprise."
-                  : "Your clients pay in cash or via Mobile Money (Orange, MTN, Moov, Wave) directly with you — you record the payment in Séjoura in one click. Online payment by your clients is coming soon with the Entreprise plan.",
+                  ? "Vos clients paient en espèces ou par Mobile Money (Orange, MTN, Moov, Wave) directement avec vous — vous enregistrez le paiement dans Séjoura en un clic. Les options de réservation et de paiement en ligne sont accessibles sans condition de forfait, selon les intégrations disponibles."
+                  : "Your clients pay in cash or via Mobile Money (Orange, MTN, Moov, Wave) directly with you — you record the payment in Séjoura in one click. Online booking and payment options are available without a subscription plan, depending on supported integrations.",
             },
             {
               q: lang === "fr" ? "Ai-je besoin d'un site web ?" : "Do I need a website?",
               a:
                 lang === "fr"
-                  ? "Non. Séjoura fonctionne même sans site web. Avec le plan Entreprise, votre site peut se connecter à Séjoura pour vérifier les disponibilités et créer des réservations."
-                  : "No. Séjoura works even without a website. With the Entreprise plan, your site can connect to Séjoura to check availability and create bookings.",
+                  ? "Non. Séjoura fonctionne même sans site web. Votre site peut se connecter à Séjoura via l’API pour vérifier les disponibilités et créer des réservations."
+                  : "No. Séjoura works without a website. Your site can connect to Séjoura through the API to check availability and create bookings.",
             },
             {
               q: lang === "fr" ? "Mes données sont-elles en sécurité ?" : "Is my data safe?",
@@ -915,10 +775,6 @@ export function HomePage() {
                 lang === "fr"
                   ? "Oui. Vos informations et celles de vos clients sont protégées et ne sont jamais visibles par un autre établissement."
                   : "Yes. Your information and your clients' data are protected and never visible to other establishments.",
-            },
-            {
-              q: lang === "fr" ? "Puis-je annuler mon abonnement ?" : "Can I cancel my subscription?",
-              a: lang === "fr" ? "Oui, sans engagement ni pénalité." : "Yes, no commitment or penalty.",
             },
             {
               q: lang === "fr" ? "Combien de temps pour apprendre ?" : "How long to learn?",
@@ -951,7 +807,6 @@ export function HomePage() {
   const navItems = [
     { label: t.navFeatures, section: "Fonctionnalités" as const },
     { label: t.navModules, section: "Modules" as const },
-    { label: t.navPricing, section: "Tarifs" as const },
     { label: t.navFaq, section: "FAQ" as const },
   ];
 

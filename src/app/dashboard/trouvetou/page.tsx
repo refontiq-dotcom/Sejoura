@@ -21,7 +21,6 @@ import {
   Timer,
   AlertCircle,
   ChevronRight,
-  Lock,
   CalendarCheck,
   Banknote,
   Calendar,
@@ -37,7 +36,6 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useCurrency } from "@/hooks/use-currency";
-import { getPlanPrice } from "@/lib/subscription-plans";
 import { useCurrentUser } from "@/contexts/current-user-context";
 import { TrouvetouAdsPanel } from "@/components/dashboard/trouvetou-ads-panel";
 import { trackStep } from "@/lib/onboarding";
@@ -658,22 +656,22 @@ function BookingModal({ type, onClose, onSuccess, fmt }: BookingModalProps) {
 // ─────────────────────────────────────────────────────────────────────────────
 // Composant : Badge de statut visibilité (header)
 // Affiché hors rendu pour éviter sa recréation à chaque rendu parent.
-// Reflète l'état RÉEL des boosts (pas seulement le plan).
+// Reflète l'état réel des boosts.
 // ─────────────────────────────────────────────────────────────────────────────
 interface HeaderVisibilityBadgeProps {
-  isEnterprisePlan: boolean;
-  isExpressEligiblePlan: boolean;
+  canUsePermanentBoost: boolean;
+  canUseExpressBoost: boolean;
   anyExpressActive: boolean;
   anyPermanentBoost: boolean;
 }
 
 function HeaderVisibilityBadge({
-  isEnterprisePlan,
-  isExpressEligiblePlan,
+  canUsePermanentBoost,
+  canUseExpressBoost,
   anyExpressActive,
   anyPermanentBoost,
 }: HeaderVisibilityBadgeProps) {
-  if (isEnterprisePlan && anyPermanentBoost) {
+  if (canUsePermanentBoost && anyPermanentBoost) {
     return (
       <div className="flex items-center gap-3 p-3.5 rounded-xl bg-amber-500/20 backdrop-blur-md border border-amber-400/40 text-amber-200">
         <Rocket className="w-5 h-5 text-amber-400 animate-pulse" />
@@ -684,7 +682,7 @@ function HeaderVisibilityBadge({
       </div>
     );
   }
-  if (isExpressEligiblePlan && anyExpressActive) {
+  if (canUseExpressBoost && anyExpressActive) {
     return (
       <div className="flex items-center gap-3 p-3.5 rounded-xl bg-amber-500/20 backdrop-blur-md border border-amber-400/40 text-amber-200">
         <Zap className="w-5 h-5 text-amber-400 animate-pulse" />
@@ -716,9 +714,8 @@ function TrouvetouDashboardPage() {
   const activeTab = searchParams.get("tab") === "ads" ? "ads" : "vitrine";
   const [loading, setLoading]           = useState(true);
   const [savingTypeId, setSavingTypeId] = useState<string | null>(null);
-  const [plan, setPlan]                 = useState<string>("standard");
-  const [isEnterprisePlan, setIsEnterprisePlan] = useState<boolean>(false);
-  const [isExpressEligiblePlan, setIsEssentielPlan]   = useState<boolean>(false);
+  const canUsePermanentBoost = true;
+  const canUseExpressBoost = true;
   const { tenantId, requireAuth } = useCurrentUser();
   const [accommodations, setAccommodations] = useState<Accommodation[]>([]);
   const [types, setTypes]               = useState<RoomTypeListing[]>([]);
@@ -728,7 +725,7 @@ function TrouvetouDashboardPage() {
   const [boostExpressTarget, setBoostExpressTarget] = useState<Accommodation | null>(null);
   const [boostExpressModalOpen, setBoostExpressModalOpen] = useState(false);
 
-  // Toggle Boost Entreprise (par établissement)
+  // Toggle Boost Permanent (par établissement)
   const [boostSavingId, setBoostSavingId] = useState<string | null>(null);
 
   // Modal Réservation Rapide
@@ -770,9 +767,6 @@ function TrouvetouDashboardPage() {
       const data = await res.json();
 
       if (res.ok) {
-        setPlan(data.plan);
-        setIsEnterprisePlan(data.isEnterprisePlan);
-        setIsEssentielPlan(data.isExpressEligiblePlan);
         setAccommodations(data.accommodations || []);
         setTypes(data.types || []);
         setMetrics(data.metrics || { totalTrouvetouBookings: 0, totalTrouvetouRevenue: 0 });
@@ -830,13 +824,9 @@ function TrouvetouDashboardPage() {
     }
   }
 
-  // ── Boost Permanent (ENTREPRISE) ────────────────────────────────────────────
+  // ── Boost Permanent ────────────────────────────────────────────
   async function handleTogglePermanentBoost(acc: Accommodation) {
     if (!requireAuth()) return;
-    if (!isEnterprisePlan) {
-      toast.error("Le Boost Permanent est réservé à la formule Entreprise 💎");
-      return;
-    }
     setBoostSavingId(acc.id);
     const newBoost = !acc.is_permanently_boosted;
     try {
@@ -917,25 +907,13 @@ function TrouvetouDashboardPage() {
               Synchronisation instantanée sans aucune double saisie. Vos disponibilités et tarifs Séjoura
               sont mis à jour en temps réel sur le portail public Trouvetou.
             </p>
-            {/* Badge de plan */}
-            <div className="flex items-center gap-2 pt-1">
-              <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${
-                isEnterprisePlan
-                  ? "bg-amber-500/20 border-amber-400/40 text-amber-300"
-                  : isExpressEligiblePlan
-                  ? "bg-blue-500/20 border-blue-400/40 text-blue-300"
-                  : "bg-white/10 border-white/20 text-slate-300"
-              }`}>
-                <ShieldCheck className="w-3.5 h-3.5" />
-                Formule {plan.charAt(0).toUpperCase() + plan.slice(1)}
-              </span>
-            </div>
+
           </div>
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto">
             <HeaderVisibilityBadge
-              isEnterprisePlan={isEnterprisePlan}
-              isExpressEligiblePlan={isExpressEligiblePlan}
+              canUsePermanentBoost={canUsePermanentBoost}
+              canUseExpressBoost={canUseExpressBoost}
               anyExpressActive={anyExpressActive}
               anyPermanentBoost={anyPermanentBoost}
             />
@@ -1016,82 +994,17 @@ function TrouvetouDashboardPage() {
         </div>
       </div>
 
-      {isEnterprisePlan ? (
-        // ─ Bannière ENTREPRISE : tout est débloqué, aucun upsell ─
-        <div className="rounded-xl border border-emerald-200 dark:border-emerald-900/50 bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-100/50 dark:from-emerald-900/20 dark:to-emerald-900/10 p-3 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <div className="space-y-1.5 flex-1">
-            <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-300 font-bold text-base">
-              <Rocket className="w-5 h-5 text-emerald-600 fill-emerald-500" />
-              <span>Vitrine complète débloquée</span>
-            </div>
-            <p className="text-sm text-emerald-700/90 dark:text-emerald-400 max-w-3xl">
-              Boost Permanent, badge <strong>À la Une</strong>, statistiques avancées
-              (vues + clics WhatsApp) et clés API externes sont inclus dans votre formule ENTREPRISE.
-            </p>
-          </div>
+      <div className="rounded-xl border border-emerald-200 dark:border-emerald-900/50 bg-emerald-50 dark:bg-emerald-900/20 p-3">
+        <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-300 font-bold text-sm">
+          <Rocket className="w-5 h-5" />
+          Toutes les options Trouvetou sont accessibles
         </div>
-      ) : isExpressEligiblePlan ? (
-        // ─ Bannières ESSENTIEL ─
-        <div className="space-y-3">
-          {/* Statut Boost Express */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="bg-[var(--card-bg,var(--surface))] p-3 rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm flex items-center gap-4">
-              <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400">
-                <Zap className="w-6 h-6" />
-              </div>
-              <div>
-                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 dark:text-slate-500 uppercase">Boost Express</p>
-                <p className="text-base font-black text-slate-900 dark:text-white">
-                  {anyExpressActive ? "⚡ Actif" : "Inactif"}
-                </p>
-              </div>
-            </div>
-          </div>
-          {/* Bannière upsell ENTREPRISE */}
-          <div className="rounded-xl border border-amber-200 dark:border-amber-900/50 bg-gradient-to-r from-amber-50 via-orange-50 to-amber-100/50 dark:from-amber-900/20 dark:to-orange-900/15 p-3 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-            <div className="space-y-1.5 flex-1">
-              <div className="flex items-center gap-2 text-amber-800 dark:text-amber-300 font-bold text-base">
-                <Rocket className="w-5 h-5 text-amber-600 fill-amber-500" />
-                <span>Boostez définitivement avec la Formule ENTREPRISE</span>
-              </div>
-              <p className="text-sm text-amber-700/90 dark:text-amber-400 max-w-3xl">
-                Accédez au <strong>Boost Permanent</strong>, au badge <strong>À la Une</strong>, aux statistiques avancées
-                (vues + clics WhatsApp) et à la génération de clés API externes.
-              </p>
-            </div>
-            <a
-              href="/dashboard/subscription"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-semibold text-sm shadow-md shadow-amber-500/20 transition-all shrink-0"
-            >
-              Passer à ENTREPRISE ({fmt(getPlanPrice("entreprise"))}/mois)
-              <ArrowUpRight className="w-4 h-4" />
-            </a>
-          </div>
-        </div>
-      ) : (
-        // ─ Bannière standard/free : publication gratuite pour tous ─
-        <div className="rounded-xl border border-emerald-200 dark:border-emerald-900/50 bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-100/50 dark:from-emerald-900/20 dark:to-teal-900/10 p-3 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <div className="space-y-1.5 flex-1">
-            <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-300 font-bold text-base">
-              <Store className="w-5 h-5 text-emerald-600" />
-              <span>Publication gratuite sur Trouvetou</span>
-            </div>
-            <p className="text-sm text-emerald-700/90 dark:text-emerald-400 max-w-3xl">
-              Publiez votre vitrine, vos photos, équipements et numéro WhatsApp — <strong>sans surcoût, quel que soit votre forfait</strong>.
-              Pour apparaître en tête de liste, le Boost reste disponible avec les formules payantes (Express à la carte ou Permanent avec Entreprise).
-            </p>
-          </div>
-          <a
-            href="/dashboard/subscription"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-emerald-300 dark:border-emerald-700 bg-white/70 dark:bg-emerald-950/30 hover:bg-white dark:hover:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 font-semibold text-sm transition-all shrink-0"
-          >
-              Voir les formules Boost
-            <ArrowUpRight className="w-4 h-4" />
-          </a>
-        </div>
-      )}
+        <p className="mt-1 text-sm text-emerald-700 dark:text-emerald-400">
+          Publication, Boost Express, Boost Permanent, statistiques avancées et clés API : aucun forfait ne limite votre accès.
+        </p>
+      </div>
 
-      {/* ── Gestion du Boost Permanent (ENTREPRISE uniquement) ──────────────── */}
+      {/* ── Gestion du Boost Permanent ─────────────────────────────────────── */}
       {accommodations.length > 0 && (
         <div className="bg-[var(--card-bg,var(--surface))] rounded-xl border border-slate-200 dark:border-slate-700 p-3 space-y-3 shadow-sm">
           <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 pb-3">
@@ -1100,66 +1013,34 @@ function TrouvetouDashboardPage() {
                 <Rocket className="w-5 h-5 text-amber-500" />
                 Boost Permanent par Établissement
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 dark:text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Propulsez vos résidences en permanence en tête d&apos;affichage sur Trouvetou.
               </p>
             </div>
-            {!isEnterprisePlan && (
-              <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-                <Lock className="w-3.5 h-3.5" />
-                Réservé à l&apos;Entreprise
-              </div>
-            )}
           </div>
-
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {accommodations.map((acc) => (
-              <div
-                key={acc.id}
-                 className={`flex items-center justify-between p-3 rounded-lg border transition-all ${
-                  acc.is_permanently_boosted
-                    ? "border-amber-300 dark:border-amber-700/50 bg-amber-50/50 dark:bg-amber-950/20"
-                    : "border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50"
-                }`}
-              >
+              <div key={acc.id} className="flex items-center justify-between p-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50">
                 <div>
                   <p className="font-semibold text-slate-900 dark:text-white text-sm">{acc.name}</p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 dark:text-slate-500">{acc.city || acc.address || "Côte d'Ivoire"}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{acc.city || acc.address || "Côte d’Ivoire"}</p>
                 </div>
-                {isEnterprisePlan ? (
-                  <button
-                    onClick={() => handleTogglePermanentBoost(acc)}
-                    disabled={boostSavingId === acc.id}
-                    className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all shadow-sm disabled:opacity-60 ${
-                      acc.is_permanently_boosted
-                        ? "bg-amber-500 text-white hover:bg-amber-600 shadow-amber-500/20"
-                        : "bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-300"
-                    }`}
-                  >
-                    {boostSavingId === acc.id ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    ) : (
-                      <Rocket className="w-3.5 h-3.5" />
-                    )}
-                    {acc.is_permanently_boosted ? "Boosté ⭐" : "Activer Boost"}
-                  </button>
-                ) : (
-                  <button
-                    disabled
-                    className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all shadow-sm opacity-60 cursor-not-allowed bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
-                  >
-                    <Lock className="w-3.5 h-3.5" />
-                    Boost Entreprise
-                  </button>
-                )}
+                <button
+                  onClick={() => handleTogglePermanentBoost(acc)}
+                  disabled={boostSavingId === acc.id}
+                  className={acc.is_permanently_boosted ? "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-white hover:bg-amber-600 disabled:opacity-60" : "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-300 disabled:opacity-60"}
+                >
+                  {boostSavingId === acc.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Rocket className="w-3.5 h-3.5" />}
+                  {acc.is_permanently_boosted ? "Boosté ⭐" : "Activer Boost"}
+                </button>
               </div>
             ))}
           </div>
         </div>
       )}
 
-      {/* ── Gestion du Boost Express (ESSENTIEL uniquement) ─────────────────── */}
-      {isExpressEligiblePlan && accommodations.length > 0 && (
+            {/* ── Gestion du Boost Express ─────────────────── */}
+      {canUseExpressBoost && accommodations.length > 0 && (
         <div className="bg-[var(--card-bg,var(--surface))] rounded-xl border border-slate-200 dark:border-slate-700 p-3 space-y-3 shadow-sm">
           <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 pb-3">
             <div>

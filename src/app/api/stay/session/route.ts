@@ -2,13 +2,12 @@ import { NextResponse } from "next/server";
 import crypto from "crypto";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { normalizePlan } from "@/lib/subscription-plans";
 
 /**
  * POST /api/stay/session
  *
  * Crée (ou réutilise) la session d'accès client pour une réservation.
- * Réservé à la formule Entreprise. Retourne le token sécurisé et l'URL
+ * Disponible sans forfait. Retourne le token sécurisé et l'URL
  * à partager au client.
  */
 export async function POST(request: Request) {
@@ -53,19 +52,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Accès refusé." }, { status: 403 });
     }
 
-    // Formule Croissance (lecture seule) ou Entreprise (complet)
-    const { data: subscription } = await admin
-      .from("subscriptions")
-      .select("plan")
-      .eq("tenant_id", booking.tenant_id)
-      .maybeSingle();
-    const plan = normalizePlan(subscription?.plan);
-    if (plan !== "croissance" && plan !== "entreprise") {
-      return NextResponse.json(
-        { error: "L'espace client est réservé aux formules Croissance et Entreprise." },
-        { status: 403 }
-      );
-    }
+    // L’espace client complet est disponible sans condition de forfait.
 
     // Refuser la création de session pour les réservations terminées
     if (

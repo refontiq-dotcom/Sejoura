@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
-import { canAccessFeature } from "@/lib/subscription-plans";
 import { formatDate, formatDateLong, formatNumber } from "@/lib/utils";
 import { useCurrency } from "@/hooks/use-currency";
 import { ClientScoreBadge } from "@/components/client-score-badge";
@@ -14,7 +13,6 @@ import {
   ArrowLeft,
   History,
   Loader2,
-  Lock,
   MapPin,
   MessageSquare,
   Phone,
@@ -28,7 +26,6 @@ import {
   Banknote,
   AlertTriangle,
   Info,
-  KeyRound,
   Medal,
 } from "lucide-react";
 import type { ClientProfilePayload, ClientProfileSignal } from "@/types/database";
@@ -85,11 +82,9 @@ export default function ClientProfilePage() {
   const [loading, setLoading] = useState(true);
   const [payload, setPayload] = useState<ClientProfilePayload | null>(null);
   const [bookings, setBookings] = useState<BookingRow[]>([]);
-  const { tenantId, plan } = useCurrentUser();
+  const { tenantId } = useCurrentUser();
   const { fmt } = useCurrency();
   const [expandedBookingId, setExpandedBookingId] = useState<string | null>(null);
-  // Fiche intelligente réservée à la formule Entreprise
-  const [locked, setLocked] = useState(false);
 
   useEffect(() => {
     if (!clientId || !tenantId) return;
@@ -98,16 +93,9 @@ export default function ClientProfilePage() {
       setLoading(true);
       try {
         const supabase = createClient();
-        // tenantId et plan viennent désormais du contexte partagé (déjà
+        // tenantId vient désormais du contexte partagé (déjà
         // chargés par le layout) — plus besoin de revérifier la session
-        // ni de rappeler users/subscriptions ici.
-
-        // Contrôle d'accès : la fiche intelligente est réservée à Entreprise
-        if (!canAccessFeature("clientSmartProfile", plan)) {
-          setLocked(true);
-          setLoading(false);
-          return;
-        }
+        // ni de rappeler users ici.
 
         const [profileRes, bookingsRes] = await Promise.all([
           supabase.rpc("get_client_profile", { p_client_id: clientId }).then((res: {
@@ -160,7 +148,7 @@ export default function ClientProfilePage() {
     }
 
     void load();
-  }, [clientId, tenantId, plan]);
+  }, [clientId, tenantId]);
 
   const profile = payload?.profile ?? null;
   const client = payload?.client ?? null;
@@ -177,38 +165,6 @@ export default function ClientProfilePage() {
     return (
       <div className="flex items-center justify-center py-24">
         <Loader2 className="w-8 h-8 animate-spin text-[var(--primary-color,#0C1C33)]" />
-      </div>
-    );
-  }
-
-  if (locked) {
-    return (
-      <div className="max-w-xl mx-auto py-16">
-        <div className="rounded-2xl border border-amber-200 bg-amber-50 dark:bg-amber-900/20 dark:border-amber-800 p-6 text-center">
-          <div className="w-12 h-12 rounded-xl bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center mx-auto">
-            <Lock className="w-6 h-6 text-amber-600 dark:text-amber-400" />
-          </div>
-          <h2 className="mt-4 text-base font-semibold text-amber-800 dark:text-amber-300">
-            Fiche client intelligente
-          </h2>
-          <p className="mt-2 text-sm text-amber-600 dark:text-amber-400">
-            Cette fonctionnalité est réservée à la formule Entreprise : score de réputation, signaux automatiques et dossier client complet.
-          </p>
-          <button
-            type="button"
-            onClick={() => router.push("/dashboard/subscription")}
-            className="mt-5 inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-amber-500 text-white text-sm font-medium hover:bg-amber-600 transition-colors"
-          >
-            <KeyRound className="w-4 h-4" /> Débloquer avec le plan Entreprise
-          </button>
-          <button
-            type="button"
-            onClick={() => router.back()}
-            className="mt-3 block mx-auto text-xs font-medium text-amber-600 dark:text-amber-400 hover:underline"
-          >
-            Retour
-          </button>
-        </div>
       </div>
     );
   }

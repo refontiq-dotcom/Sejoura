@@ -59,11 +59,9 @@ import {
   Info,
   Wallet,
   CheckCircle2,
-  Gem,
 } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { getActiveAssignmentId } from "@/lib/assignments";
-import { canAccessFeature } from "@/lib/subscription-plans";
 import { ClientScoreBadge } from "@/components/client-score-badge";
 import { trackStep } from "@/lib/onboarding";
 import type { Accommodation, RoomType, Room, Client, Booking, Invoice, PaymentMethod, ClientStayExtensionRequest, ClientScoreTier } from "@/types/database";
@@ -217,9 +215,8 @@ export default function BookingsPage() {
   // Réservation dont une action (check-in/check-out) est en cours : permet de
   // désactiver le bouton principal et le menu pour éviter les doubles clics.
   const [actioningId, setActioningId] = useState<string>("");
-  const { user, tenantId, plan, requireAuth } = useCurrentUser();
+  const { user, tenantId, requireAuth } = useCurrentUser();
   const userId = user?.id || "";
-  const [portalUpsell, setPortalUpsell] = useState(false);
   const [portalLoading, setPortalLoading] = useState(false);
   // Filtre de résidence appliqué au rechargement des réservations (réceptionniste
   // affecté à un établissement). Conservé dans une ref pour le rechargement
@@ -241,7 +238,7 @@ export default function BookingsPage() {
   const [expandedTimelineBookingId, setExpandedTimelineBookingId] = useState<string | null>(null);
   // Scores de réputation (vue client_profiles) pour le badge du drawer client
   const [clientProfiles, setClientProfiles] = useState<Record<string, { score: number; tier: ClientScoreTier }>>({});
-  // Fiche intelligente réservée à la formule Entreprise
+  // Fiche intelligente du client
   const [hasClientProfiles, setHasClientProfiles] = useState(false);
   const [invoiceModalOpen, setInvoiceModalOpen] = useState(false);
   const [selectedBookingForInvoice, setSelectedBookingForInvoice] = useState<(Booking & { client?: Client; room?: Room; room_type?: RoomType }) | null>(null);
@@ -252,12 +249,8 @@ export default function BookingsPage() {
   const invoicePdfBlobUrlRef = useRef<string | null>(null);
 
   // Génère (ou réutilise) l'accès client sécurisé d'une réservation.
-  // Formule Entreprise uniquement — sinon, propose l'upgrade.
+  // Le portail client complet est accessible à tous les établissements.
   async function ensureClientAccess(b: Booking & { client?: Client; room?: Room; room_type?: RoomType }) {
-    if (!canAccessFeature("clientPortal", plan)) {
-      setPortalUpsell(true);
-      return null;
-    }
     setPortalLoading(true);
     try {
       const res = await fetch("/api/stay/session", {
@@ -267,10 +260,6 @@ export default function BookingsPage() {
       });
       const json = await res.json();
       if (!res.ok) {
-        if (res.status === 403) {
-          setPortalUpsell(true);
-          return null;
-        }
         toast.error(json?.error || "L'accès client n'a pas pu être généré 🔑");
         return null;
       }
@@ -421,7 +410,7 @@ export default function BookingsPage() {
   async function loadInitData() {
     try {
       const supabase = createClient();
-      // tenantId, userId et plan viennent désormais du contexte partagé
+      // tenantId et userId viennent désormais du contexte partagé
       // (déjà chargés par le layout) — plus besoin de revérifier la session.
       if (!tenantId || !user) return;
       const userData = user;
@@ -446,8 +435,8 @@ export default function BookingsPage() {
       if (clientData) setClients(clientData as unknown as Client[]);
 
       // Scores de réputation (vue client_profiles) pour le badge du drawer —
-      // réservé à la formule Entreprise.
-      const hasClientProfiles = canAccessFeature("clientSmartProfile", plan);
+      // disponible pour tous les établissements.
+      const hasClientProfiles = true;
       setHasClientProfiles(hasClientProfiles);
       if (hasClientProfiles) {
         const { data: profileData } = await supabase
@@ -4276,37 +4265,6 @@ export default function BookingsPage() {
             </div>
           </Modal>
         )}
-
-        {/* Modal Upsell Espace client — n'apparaît que pour Essentiel (pas de portail) */}
-        <Modal
-          open={portalUpsell}
-          onClose={() => setPortalUpsell(false)}
-          title="Espace client — dès la formule Croissance"
-          size="sm"
-        >
-          <div className="space-y-4 pt-1">
-            <div className="flex items-start gap-3 rounded-xl bg-gradient-to-br from-[var(--primary-muted,#E8EDF5)] to-transparent p-4">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-color,#0C1C33)] text-white">
-                <Gem className="h-5 w-5" />
-              </span>
-              <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                Offrez à chaque client une <strong>page séjour privée</strong>, accessible depuis son
-                mobile. En Croissance : infos du séjour et suivi du paiement en consultation. En
-                Entreprise : en plus, demandes de services et demande de prolongation.
-              </p>
-            </div>
-            <div className="flex flex-col gap-2">
-              <a href="/dashboard/subscription">
-                <Button className="w-full gap-2" loading={portalLoading}>
-                  <Gem className="h-4 w-4" /> Voir les formules
-                </Button>
-              </a>
-              <Button variant="outline" onClick={() => setPortalUpsell(false)}>
-                Plus tard
-              </Button>
-            </div>
-          </div>
-        </Modal>
 
       {/* ============ MODAL CHANGEMENT DE CHAMBRE ============ */}
       <Modal

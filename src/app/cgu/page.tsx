@@ -78,13 +78,13 @@ export default function CGUPage() {
             </ul>
           </Section>
           <Section title="9. Propriété intellectuelle">
-            <p>Les logiciels, codes, interfaces, marques, designs et éléments propres à Séjoura restent la propriété de Refontiq ou de ses concédants. L'abonnement ne transfère aucun droit de propriété intellectuelle. L'utilisateur conserve ses droits sur les données qu'il apporte.</p>
+            <p>Les logiciels, codes, interfaces, marques, designs et éléments propres à Séjoura restent la propriété de Refontiq ou de ses concédants. L'utilisation du service ne transfère aucun droit de propriété intellectuelle. L'utilisateur conserve ses droits sur les données qu'il apporte.</p>
           </Section>
-          <Section title="10. Abonnements et paiements">
+          <Section title="10. Services payants et paiements">
             <ul className="list-disc pl-5 space-y-1">
-              <li>Les tarifs et fonctionnalités payantes sont ceux affichés au moment de la souscription.</li>
-              <li>Les modalités de période, renouvellement, paiement, suspension et résiliation sont précisées lors de la souscription.</li>
-              <li>En cas d'impayé, les fonctionnalités payantes peuvent être suspendues après information de l'utilisateur.</li>
+              <li>Séjoura ne fonctionne pas par forfait ou abonnement : aucun paiement d'abonnement ne conditionne l'accès aux modules et fonctionnalités.</li>
+              <li>Les prestations complémentaires éventuellement payantes (campagnes publicitaires, boosts promotionnels ou services de prestataires tiers) affichent leur prix et leurs conditions avant activation.</li>
+              <li>Un impayé lié à une prestation complémentaire peut suspendre cette prestation, mais ne retire pas l'accès aux modules de Séjoura.</li>
               <li>Tout remboursement est soumis aux conditions contractuelles et aux dispositions légales impératives.</li>
             </ul>
           </Section>

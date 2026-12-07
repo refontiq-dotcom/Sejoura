@@ -9,7 +9,7 @@ import { Modal } from "@/components/ui/modal";
 import { Input } from "@/components/ui/input";
 import { createClient } from "@/lib/supabase/client";
 import { EmployeesSkeleton } from "@/components/ui/skeletons";
-import { getRoleLabel, getPlanLimits, canAccessPlanFeature, formatDate, isValidPhone, normalizePhone, getInitials } from "@/lib/utils";
+import { getRoleLabel, formatDate, isValidPhone, normalizePhone, getInitials } from "@/lib/utils";
 import { useCurrentUser } from "@/contexts/current-user-context";
 import { Users, Phone, Trash2, CheckCircle2, UserPlus, Search, Copy, Share2, Check, Ban, ShieldCheck, MessageSquare, Building2, ArrowLeftRight, CalendarDays, History, MoreHorizontal, IdCard } from "lucide-react";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
@@ -21,7 +21,8 @@ type TempAssignmentMap = Record<string, { accommodation_id: string; end_date: st
 
 export default function EmployeesPage() {
   const [loading, setLoading] = useState(true);
-  const { user, tenantId, plan, requireAuth } = useCurrentUser();
+  const { user, tenantId, requireAuth } = useCurrentUser();
+  const hasHrAccess = true;
   const currentAdminId = user?.id || "";
   const [employees, setEmployees] = useState<User[]>([]);
   const [accommodations, setAccommodations] = useState<Accommodation[]>([]);
@@ -57,7 +58,7 @@ export default function EmployeesPage() {
   async function loadData() {
     try {
       const supabase = createClient();
-      // tenantId, currentAdminId et plan viennent désormais du contexte
+      // tenantId, currentAdminId vient désormais du contexte
       // partagé (déjà chargés par le layout) — plus besoin de revérifier
       // la session ni de rappeler la table users ici.
       if (!tenantId) return;
@@ -83,7 +84,7 @@ export default function EmployeesPage() {
 
       // Dossiers RH déjà liés à un compte — pour afficher le badge et éviter
       // de proposer deux fois le même compte au moment de lier un dossier.
-      if (canAccessPlanFeature(plan || "free", "hrModule")) {
+      if (hasHrAccess) {
         const { data: hrData } = await supabase
           .from("hr_employees")
           .select("user_id")
@@ -402,11 +403,9 @@ export default function EmployeesPage() {
     }
   }
 
-  const limits = getPlanLimits(plan);
   const adminCount = employees.filter((e) => e.role === "admin_residence").length;
   const recepCount = employees.filter((e) => e.role === "receptionniste").length;
   const menagereCount = employees.filter((e) => e.role === "menagere").length;
-  const formatLimit = (limit: number | null) => (limit === null ? "∞" : String(limit));
 
   const filteredEmployees = employees.filter((emp) => {
     if (filterRole !== "all" && emp.role !== filterRole) return false;
@@ -454,13 +453,13 @@ export default function EmployeesPage() {
         </Button>
       </div>
 
-      {/* Limites du plan */}
+      {/* Effectifs */}
       <div className="grid grid-cols-3 gap-2 sm:gap-4">
         <Card className="p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-[10px] sm:text-xs text-slate-400 dark:text-slate-500">Admins</p>
-              <p className="text-base sm:text-xl font-bold text-slate-900 dark:text-white">{adminCount} / {formatLimit(limits.maxAdmins)}</p>
+              <p className="text-base sm:text-xl font-bold text-slate-900 dark:text-white">{adminCount}</p>
             </div>
             <Users className="w-5 h-5 text-[var(--primary-color,#0C1C33)]" />
           </div>
@@ -469,7 +468,7 @@ export default function EmployeesPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-[10px] sm:text-xs text-slate-400 dark:text-slate-500">Réceptionnistes</p>
-              <p className="text-base sm:text-xl font-bold text-slate-900 dark:text-white">{recepCount} / {formatLimit(limits.maxReceptionnists)}</p>
+              <p className="text-base sm:text-xl font-bold text-slate-900 dark:text-white">{recepCount}</p>
             </div>
             <Users className="w-5 h-5 text-[var(--primary-color,#0C1C33)]" />
           </div>
@@ -480,7 +479,6 @@ export default function EmployeesPage() {
               <p className="text-[10px] sm:text-xs text-slate-400 dark:text-slate-500">Ménagères</p>
               <p className="text-base sm:text-xl font-bold text-slate-900 dark:text-white">
                 {menagereCount}
-                {limits.hasCleaningModule ? ` / ${formatLimit(limits.maxReceptionnists)}` : ""}
               </p>
             </div>
             <Users className="w-5 h-5 text-[var(--primary-color,#0C1C33)]" />
@@ -580,7 +578,7 @@ export default function EmployeesPage() {
                           ) : (
                             <Badge variant="error"><Ban className="w-3 h-3" /> Révoqué</Badge>
                           )}
-                          {canAccessPlanFeature(plan, "hrModule") && (
+                          {hasHrAccess && (
                             hrLinkedUserIds.has(emp.id) ? (
                               <Badge variant="theme"><IdCard className="w-3 h-3" /> Dossier RH</Badge>
                             ) : (
@@ -700,7 +698,7 @@ export default function EmployeesPage() {
                         <Badge variant={emp.role === "admin_residence" ? "info" : emp.role === "menagere" ? "theme" : "default"}>
                           {getRoleLabel(emp.role)}
                         </Badge>
-                        {canAccessPlanFeature(plan, "hrModule") && (
+                        {hasHrAccess && (
                           <div className="mt-1">
                             {hrLinkedUserIds.has(emp.id) ? (
                               <Badge variant="theme" className="text-[10px] gap-1 px-1.5 py-0.5"><IdCard className="w-3 h-3" /> Dossier RH</Badge>
@@ -855,7 +853,7 @@ export default function EmployeesPage() {
               className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
             >
               <option value="receptionniste">Réceptionniste</option>
-              <option value="menagere" disabled={!limits.hasCleaningModule}>
+              <option value="menagere">
                 Ménagère
               </option>
             </select>
