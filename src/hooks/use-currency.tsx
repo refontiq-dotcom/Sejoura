@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
-import { convertXofTo, getCurrencySymbol, getCurrencyDecimals, BASE_CURRENCY } from "@/lib/currencyConverter";
+import { convertXofTo, getCurrencySymbol, getCurrencyDecimals, getRate, BASE_CURRENCY } from "@/lib/currencyConverter";
 import { useAccommodation } from "@/hooks/use-accommodation";
 
 export interface CurrencyInfo {
@@ -12,6 +12,21 @@ export interface CurrencyInfo {
 const STORAGE_KEY = "sejoura-currency";
 
 const DEFAULT_CURRENCY: CurrencyInfo = { code: "XOF", symbol: "FCFA" };
+
+export function resolveCurrency(value?: Partial<CurrencyInfo> | null): CurrencyInfo {
+  const code = typeof value?.code === "string" ? value.code.trim().toUpperCase() : "";
+  try {
+    getRate(code);
+    const symbol = typeof value?.symbol === "string" && value.symbol.trim()
+      ? value.symbol.trim()
+      : getCurrencySymbol(code);
+    return { code, symbol };
+  } catch {
+    // Une résidence ancienne ou une préférence locale incomplète ne doit
+    // jamais faire planter le tableau de bord : retour à la devise de base.
+    return DEFAULT_CURRENCY;
+  }
+}
 
 interface CurrencyContextType {
   currency: CurrencyInfo;
@@ -38,7 +53,7 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
     if (typeof window === "undefined") return DEFAULT_CURRENCY;
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) return JSON.parse(stored) as CurrencyInfo;
+      if (stored) return resolveCurrency(JSON.parse(stored) as Partial<CurrencyInfo>);
     } catch { /* ignore */ }
     return DEFAULT_CURRENCY;
   });
@@ -48,7 +63,10 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
   // Sans résidence active (onboarding), on reste sur la devise par défaut.
   const { activeAccommodation } = useAccommodation();
   const activeCurrency = activeAccommodation
-    ? { code: activeAccommodation.currency, symbol: activeAccommodation.currency_symbol || getCurrencySymbol(activeAccommodation.currency) }
+    ? resolveCurrency({
+        code: activeAccommodation.currency,
+        symbol: activeAccommodation.currency_symbol,
+      })
     : null;
 
   useEffect(() => {
@@ -65,7 +83,7 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("sejoura-currency-updated", handleUpdate);
   }, []);
 
-  const displayCurrency = activeCurrency ?? currency;
+  const displayCurrency = activeCurrency ?? resolveCurrency(currency);
 
   const setCurrency = (c: CurrencyInfo) => setCurrencyState(c);
 
