@@ -18,7 +18,6 @@ import {
   Sun,
   Globe,
   Shield,
-  CreditCard,
   MessageSquare,
   Loader2,
   Check,
@@ -712,7 +711,6 @@ export default function SettingsPage() {
     { key: "appearance",    label: sectionLabelMap["appearance"]    || t.appearance,      icon: theme === "dark" ? Moon : Sun },
     { key: "portal",        label: sectionLabelMap["portal"]        || t.guestPortal,  icon: Smartphone },
     { key: "notifications", label: sectionLabelMap["notifications"] || t.notificationsTitle, icon: Bell },
-    { key: "billing",       label: sectionLabelMap["billing"]       || t.billingTitle,    icon: CreditCard },
     { key: "payments",      label: t.onlinePayments,                                icon: Smartphone },
     { key: "whatsapp",      label: sectionLabelMap["whatsapp"]      || t.whatsappTitle,       icon: MessageSquare },
     { key: "integrations",  label: sectionLabelMap["integrations"]  || t.integrationsTitle,  icon: Globe },
@@ -1308,40 +1306,7 @@ export default function SettingsPage() {
             </Card>
           )}
 
-          {/* Facturation */}
-          {effectiveSection === "billing" && (
-            <Card className="p-4">
-              <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-1">{t.billingTitle}</h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400 dark:text-slate-500 mb-4">{t.billingHelp}</p>
-              <Button onClick={() => window.location.href = "/dashboard/subscription"}>
-                <CreditCard className="w-4 h-4" /> {t.billingButton}
-              </Button>
-            </Card>
-          )}
 
-          {/* WhatsApp */}
-          {effectiveSection === "whatsapp" && (
-            <Card className="p-4">
-              <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-1">{t.whatsappTitle}</h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400 dark:text-slate-500 mb-4">{t.whatsappHelp}</p>
-
-                <div className="space-y-3">
-                  <div className="p-4 rounded-xl bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800">
-                     <p className="text-sm text-yellow-800 dark:text-yellow-300">
-                       ⚠ {t.whatsappWarning}
-                     </p>
-                  </div>
-                  <Input label="Token API" placeholder="EAAxxxxxxxxxxxxx" value={whatsappForm.apiToken} onChange={(e) => setWhatsappForm({ ...whatsappForm, apiToken: e.target.value })} />
-                  <Input label="Numéro de téléphone ID" placeholder="1234567890" value={whatsappForm.phoneId} onChange={(e) => setWhatsappForm({ ...whatsappForm, phoneId: e.target.value })} />
-                  <Input label="Token de vérification Webhook" placeholder="sejoura_verify_token" value={whatsappForm.webhookVerifyToken} onChange={(e) => setWhatsappForm({ ...whatsappForm, webhookVerifyToken: e.target.value })} />
-                   <div className="flex justify-end pt-2">
-                     <Button onClick={handleSaveWhatsApp}>{t.save}</Button>
-                 </div>
-              </div>
-            </Card>
-          )}
-
-          {/* Paiements en ligne */}
           {effectiveSection === "payments" && (
             <div className="space-y-3">
               <div>
