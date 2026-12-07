@@ -464,7 +464,7 @@ export const translations = {
       trial: "Accès complet",
       suspended: "Accès complet",
       readOnlyTitle: "Compte en lecture seule",
-      readOnlyCopy: "Votre abonnement a expiré. Réglez votre paiement pour retrouver l'accès complet.",
+      readOnlyCopy: "Votre accès complet ne dépend d'aucun abonnement.",
       plansHeader: "Access",
       recommended: "Recommandé",
       currentPlanBadge: "Accès complet",
