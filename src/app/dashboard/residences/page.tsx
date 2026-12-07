@@ -23,7 +23,7 @@ export default function ResidencesPage() {
   const searchParams = useSearchParams();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const { user, tenantId, plan, requireAuth } = useCurrentUser();
+  const { user, tenantId, requireAuth } = useCurrentUser();
   const { fmt } = useCurrency();
   const isReadOnly = user?.role === "receptionniste";
   const [residences, setResidences] = useState<Accommodation[]>([]);
@@ -87,7 +87,7 @@ export default function ResidencesPage() {
     if (!silent) setLoading(true);
     try {
       const supabase = createClient();
-      // tenantId, role et plan viennent désormais du contexte partagé
+      // tenantId et role viennent désormais du contexte partagé
       // (déjà chargés par le layout) — plus besoin de revérifier la
       // session ni de rappeler la table users ici.
       if (!tenantId) return;
@@ -253,7 +253,6 @@ export default function ResidencesPage() {
             residenceLocation: [formData.address.trim(), formData.city.trim()].filter(Boolean).join(", ") || "À renseigner",
             country: formData.country,
             phone: formData.contact_phone.trim(),
-            plan: plan || "free",
           }),
         });
         const registrationResult = await registrationResponse.json().catch(() => ({}));
