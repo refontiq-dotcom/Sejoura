@@ -126,7 +126,6 @@ export function OnboardingModal({ userId, email, fullName, userRole, onComplete,
           residenceLocation,
           country,
           phone,
-          plan: "free",
         }),
       });
 
