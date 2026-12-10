@@ -19,7 +19,7 @@
 
 Le produit vise les exploitants qui souhaitent remplacer les suivis dispersés (cahiers, fichiers et outils séparés) par une gestion structurée, traçable et accessible depuis un tableau de bord web.
 
-Séjoura prend également en compte les réalités opérationnelles des établissements africains : paiements par mobile money, gestion en FCFA et en devises, prise en charge de plusieurs pays, et connexion à **TrouveTout** pour la visibilité et la réservation en ligne des hébergements.
+Séjoura prend également en compte les réalités opérationnelles des établissements africains : paiements par mobile money, gestion en FCFA et en devises, prise en charge de plusieurs pays, et connexion à **TrouveTou** pour la visibilité et la réservation en ligne des hébergements.
 
 > **En une phrase :** Séjoura relie la gestion interne d’un établissement à l’expérience du voyageur et à ses canaux de réservation.
 
@@ -61,7 +61,7 @@ Le catalogue distingue les **types d’hébergement** des **chambres physiques**
 - Suivi des états opérationnels : disponible, occupée, ménage, maintenance ou alerte.
 - Filtrage par établissement, état et recherche.
 - Gestion des médias et des galeries associées aux hébergements.
-- Prise en charge de contenus panoramiques à 360° destinés à la présentation sur TrouveTout.
+- Prise en charge de contenus panoramiques à 360° destinés à la présentation sur TrouveTou.
 
 Cette séparation permet de publier une catégorie d’hébergement tout en conservant le suivi précis de chaque chambre réellement attribuable à une réservation.
 
@@ -202,20 +202,20 @@ Les webhooks permettent de recevoir les notifications de paiement. Pour Wave, le
 
 **Évolution du modèle commercial :** les anciennes formules et le paiement d’abonnement ont été retirés du parcours produit actuel. Les éléments historiques conservés en base ne signifient pas que les forfaits sont encore proposés dans l’application.
 
-### 11. Distribution et intégration avec TrouveTout
+### 11. Distribution et intégration avec TrouveTou
 
-L’intégration avec **TrouveTout** relie la gestion interne de Séjoura à la découverte et à la réservation des hébergements en ligne.
+L’intégration avec **TrouveTou** relie la gestion interne de Séjoura à la découverte et à la réservation des hébergements en ligne.
 
 Depuis le tableau de bord, l’établissement peut gérer sa vitrine et les annonces associées :
 
 - Choix des types d’hébergement éligibles à la publication.
-- Activation ou désactivation de la visibilité sur TrouveTout.
+- Activation ou désactivation de la visibilité sur TrouveTou.
 - Synchronisation des informations de l’établissement et des hébergements.
 - Transmission des tarifs, descriptions et médias prévus par le contrat d’API.
 - Gestion des annonces et des publicités.
 - Suivi des demandes et notifications liées aux annonces.
 - Fonctionnalités de mise en avant, dont Boost Express, selon les règles applicables.
-- Publication de médias panoramiques compatibles avec la visionneuse TrouveTout.
+- Publication de médias panoramiques compatibles avec la visionneuse TrouveTou.
 
 La synchronisation tient compte de l’éligibilité des hébergements, de leur état de publication et des informations de disponibilité. Le but est de limiter les écarts entre ce que le voyageur voit sur la marketplace et ce que l’établissement gère réellement.
 
@@ -249,7 +249,7 @@ Le projet intègre plusieurs outils destinés à transformer les données opéra
 - Agrégation de données quotidiennes.
 
 **Suggestions proactives**
-- Hébergements disponibles qui pourraient être publiés sur TrouveTout.
+- Hébergements disponibles qui pourraient être publiés sur TrouveTou.
 - Chambres disponibles à valoriser.
 - Retards de ménage.
 - Chambres à préparer avant une arrivée.
@@ -299,7 +299,7 @@ L’application utilise également des composants de chargement, des retours d�
 Voici comment les principaux modules se connectent dans l’utilisation quotidienne :
 
 1. **Configurer l’établissement** : créer les résidences/hôtels, leurs types de chambres, les chambres physiques et les paramètres.
-2. **Préparer la commercialisation** : compléter les fiches, ajouter les médias et choisir les hébergements à publier sur TrouveTout.
+2. **Préparer la commercialisation** : compléter les fiches, ajouter les médias et choisir les hébergements à publier sur TrouveTou.
 3. **Recevoir une réservation** : créer la réservation dans Séjoura ou la recevoir par l’intermédiaire d’une intégration externe.
 4. **Accueillir le voyageur** : vérifier la réservation, enregistrer l’arrivée et affecter la chambre.
 5. **Gérer le séjour** : suivre les paiements, répondre aux demandes du client et traiter les prolongations.
@@ -388,7 +388,7 @@ Parmi les capacités d’intégration présentes dans le dépôt :
 - Création, consultation et annulation de réservations externes.
 - Gestion de l’authentification des partenaires.
 - Traitement idempotent de certaines demandes externes.
-- Synchronisation des annonces et médias avec TrouveTout.
+- Synchronisation des annonces et médias avec TrouveTou.
 - Réception de notifications de paiement via webhooks.
 - Tâches planifiées pour certains traitements de maintenance et de notification.
 
@@ -451,7 +451,7 @@ Le fichier [`.env.example`](.env.example) documente les variables d’environnem
 | Base de données | `DATABASE_URL` pour les scripts de migration |
 | Protection des API | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` |
 | Wave | `WAVE_API_KEY`, `WAVE_WEBHOOK_SECRET` |
-| TrouveTout | `TROUVETOU_SYNC_URL`, `TROUVETOU_ADS_URL`, `TROUVETOU_API_KEY` |
+| TrouveTou | `TROUVETOU_SYNC_URL`, `TROUVETOU_ADS_URL`, `TROUVETOU_API_KEY` |
 | Notifications | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `CRON_SECRET` |
 | Accès employés | `PIN_PEPPER` |
 | Médias Cloudflare R2 | Identifiants et paramètres du bucket R2, documentés dans le code de stockage |
@@ -470,7 +470,7 @@ Le dépôt contient des tests couvrant plusieurs domaines fonctionnels, notammen
 - Détection d’anomalies et suggestions.
 - Ménage et estimations de charge.
 - Médias, stockage et panoramas.
-- Authentification des intégrations TrouveTout.
+- Authentification des intégrations TrouveTou.
 - Régressions métier liées à la base de données.
 
 Pour contribuer, exécutez au minimum les contrôles adaptés aux fichiers modifiés. La réussite d’un test local ne remplace pas la validation des intégrations avec leurs environnements et comptes marchands réels.
@@ -502,7 +502,7 @@ Cette documentation décrit le périmètre identifiable dans le code du dépôt.
 
 Séjoura a vocation à devenir un outil de gestion unifié pour les résidences meublées, hôtels et autres établissements d’hébergement : un système dans lequel les opérations quotidiennes, les équipes, les finances et la distribution en ligne travaillent à partir d’informations cohérentes.
 
-L’intégration avec TrouveTout donne à cette approche une dimension supplémentaire : **ne pas seulement gérer les chambres, mais aussi aider les établissements à présenter et commercialiser leur offre auprès des voyageurs.**
+L’intégration avec TrouveTou donne à cette approche une dimension supplémentaire : **ne pas seulement gérer les chambres, mais aussi aider les établissements à présenter et commercialiser leur offre auprès des voyageurs.**
 
 ---
 
