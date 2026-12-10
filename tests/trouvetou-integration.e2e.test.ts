@@ -32,14 +32,14 @@ describeDb("Intégration Trouvetou (base réelle)", () => {
     expect(rows.length).toBe(1);
   });
 
-  it("le trigger de coupure d'abonnement est en place", async () => {
+  it("aucun trigger ne coupe la publication Trouvetou à l'expiration", async () => {
     const { rows } = await client.query(`
       SELECT tgname FROM pg_trigger
       WHERE tgname = 'trigger_trouvetou_cut_on_expiry'
         AND tgrelid = 'subscriptions'::regclass
         AND NOT tgisinternal
     `);
-    expect(rows.length).toBe(1);
+    expect(rows.length).toBe(0);
   });
 
   it("le bucket storage room-photos est public", async () => {
@@ -60,15 +60,18 @@ describeDb("Intégration Trouvetou (base réelle)", () => {
     expect(rows[0].n).toBe(0);
   });
 
-  it("simule la coupure : UPDATE subscription overdue coupe les interrupteurs", async () => {
-    // Tenant de test isolé (jamais créé de réel, juste vérifier la fonctionnalité)
-    const { rows: triggerRows } = await client.query(`
-      SELECT EXISTS (
-        SELECT 1 FROM information_schema.routines
-        WHERE routine_name = 'trouvetou_cut_on_subscription_expiry'
-      ) AS exists_fn
+  it("la fonction SQL de compatibilité est conservée sans couper les annonces", async () => {
+    const { rows } = await client.query(`
+      SELECT pg_get_functiondef(p.oid) AS definition
+      FROM pg_proc p
+      JOIN pg_namespace n ON n.oid = p.pronamespace
+      WHERE n.nspname = 'public'
+        AND p.proname = 'trouvetou_cut_on_subscription_expiry'
     `);
-    expect(triggerRows[0].exists_fn).toBe(true);
+    expect(rows.length).toBe(1);
+    expect(rows[0].definition).toMatch(/RETURN NEW/i);
+    expect(rows[0].definition).not.toMatch(/UPDATE\\s+room_types/i);
+    expect(rows[0].definition).not.toMatch(/UPDATE\\s+trouvetou_listings/i);
   });
 
   it("ferme la connexion", async () => {
