@@ -71,7 +71,7 @@ describeDb("Intégration Trouvetou (base réelle)", () => {
     `);
     expect(rows.length).toBe(1);
     expect(rows[0].prosrc).toMatch(/RETURN NEW/i);
-    expect(rows[0].prosrc).not.toMatch(/\\bUPDATE\\b/i);
+    expect(rows[0].prosrc).not.toMatch(/\bUPDATE\b/i);
   });
 
   it("ferme la connexion", async () => {
