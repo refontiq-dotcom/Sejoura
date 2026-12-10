@@ -36,6 +36,19 @@ const nextConfig: NextConfig = {
     minimumCacheTTL: 86400,
   },
   serverExternalPackages: ["pdfkit"],
+  // sharp charge des binaires natifs par dépendances optionnelles dynamiques.
+  // Les inclure explicitement évite que le traçage des fonctions Vercel omette
+  // libvips sur Linux, y compris pour la version imbriquée attendue par Next.
+  outputFileTracingIncludes: {
+    "/*": [
+      "./node_modules/sharp/**/*",
+      "./node_modules/@img/sharp-linux-x64/**/*",
+      "./node_modules/@img/sharp-libvips-linux-x64/**/*",
+      "./node_modules/next/node_modules/sharp/**/*",
+      "./node_modules/next/node_modules/@img/sharp-linux-x64/**/*",
+      "./node_modules/next/node_modules/@img/sharp-libvips-linux-x64/**/*",
+    ],
+  },
   async headers() {
     return [
       {
