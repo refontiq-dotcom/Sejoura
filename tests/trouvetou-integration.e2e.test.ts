@@ -8,8 +8,8 @@ import pg from "pg";
 // Scénarios couverts :
 //   1. La contrainte CHECK refuse d'activer l'interrupteur sans photo.
 //   2. L'interrupteur s'active dès qu'au moins une photo existe.
-//   3. Le trigger coupe les interrupteurs quand l'abonnement expire.
-//   4. Le trigger dépublie les fiches Trouvetou à l'expiration.
+//   3. Aucun trigger ne coupe la visibilité à l'expiration d'un abonnement.
+//   4. La fonction historique de coupure est conservée mais reste neutre.
 // ──────────────────────────────────────────────────────────────────────────────
 
 const DATABASE_URL = process.env.DATABASE_URL;
@@ -32,14 +32,15 @@ describeDb("Intégration Trouvetou (base réelle)", () => {
     expect(rows.length).toBe(1);
   });
 
-  it("le trigger de coupure d'abonnement est en place", async () => {
+  it("aucun trigger ne coupe la visibilité Trouvetou à l'expiration d'un abonnement", async () => {
     const { rows } = await client.query(`
       SELECT tgname FROM pg_trigger
       WHERE tgname = 'trigger_trouvetou_cut_on_expiry'
         AND tgrelid = 'subscriptions'::regclass
         AND NOT tgisinternal
     `);
-    expect(rows.length).toBe(1);
+    // Depuis la suppression des restrictions par forfait, ce trigger doit être absent.
+    expect(rows.length).toBe(0);
   });
 
   it("le bucket storage room-photos est public", async () => {
@@ -60,15 +61,17 @@ describeDb("Intégration Trouvetou (base réelle)", () => {
     expect(rows[0].n).toBe(0);
   });
 
-  it("simule la coupure : UPDATE subscription overdue coupe les interrupteurs", async () => {
-    // Tenant de test isolé (jamais créé de réel, juste vérifier la fonctionnalité)
-    const { rows: triggerRows } = await client.query(`
-      SELECT EXISTS (
-        SELECT 1 FROM information_schema.routines
-        WHERE routine_name = 'trouvetou_cut_on_subscription_expiry'
-      ) AS exists_fn
+  it("la fonction historique de coupure est conservée mais reste neutre", async () => {
+    const { rows } = await client.query(`
+      SELECT p.prosrc
+      FROM pg_proc p
+      JOIN pg_namespace n ON n.oid = p.pronamespace
+      WHERE n.nspname = 'public'
+        AND p.proname = 'trouvetou_cut_on_subscription_expiry'
     `);
-    expect(triggerRows[0].exists_fn).toBe(true);
+    expect(rows.length).toBe(1);
+    expect(rows[0].prosrc).toMatch(/RETURN NEW/i);
+    expect(rows[0].prosrc).not.toMatch(/\bUPDATE\b/i);
   });
 
   it("ferme la connexion", async () => {
