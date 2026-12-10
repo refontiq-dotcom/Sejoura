@@ -8,8 +8,8 @@ import pg from "pg";
 // Scénarios couverts :
 //   1. La contrainte CHECK refuse d'activer l'interrupteur sans photo.
 //   2. L'interrupteur s'active dès qu'au moins une photo existe.
-//   3. Le trigger coupe les interrupteurs quand l'abonnement expire.
-//   4. Le trigger dépublie les fiches Trouvetou à l'expiration.
+//   3. L'expiration d'un abonnement ne coupe plus la publication Trouvetou.
+//   4. La fonction SQL de compatibilité reste sans effet de coupure.
 // ──────────────────────────────────────────────────────────────────────────────
 
 const DATABASE_URL = process.env.DATABASE_URL;
@@ -70,8 +70,8 @@ describeDb("Intégration Trouvetou (base réelle)", () => {
     `);
     expect(rows.length).toBe(1);
     expect(rows[0].definition).toMatch(/RETURN NEW/i);
-    expect(rows[0].definition).not.toMatch(/UPDATE\\s+room_types/i);
-    expect(rows[0].definition).not.toMatch(/UPDATE\\s+trouvetou_listings/i);
+    expect(rows[0].definition).not.toMatch(/UPDATE\s+room_types/i);
+    expect(rows[0].definition).not.toMatch(/UPDATE\s+trouvetou_listings/i);
   });
 
   it("ferme la connexion", async () => {
