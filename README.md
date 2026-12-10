@@ -498,6 +498,16 @@ Quelques distinctions importantes :
 
 Cette documentation décrit le périmètre identifiable dans le code du dépôt. Elle ne constitue pas une promesse de disponibilité universelle de chaque intégration.
 
+## Licence
+
+Séjoura est un logiciel propriétaire. Le code source est publié sur GitHub à des fins de présentation, de consultation et d’évaluation du projet. Cette visibilité ne constitue pas une autorisation de réutiliser le logiciel.
+
+Sauf autorisation écrite préalable du titulaire des droits, toute copie, reproduction, modification, redistribution, publication, mise à disposition ou exploitation commerciale de tout ou partie du code de Séjoura est interdite.
+
+Le projet est distribué **sans licence open source**. Les composants, bibliothèques et ressources de tiers restent soumis à leurs propres licences et conditions. Les marques, logos, noms commerciaux et éléments graphiques ne sont pas concédés par le présent dépôt.
+
+Consultez le fichier [LICENSE](LICENSE) à la racine du dépôt pour connaître les conditions applicables.
+
 ## Vision produit
 
 Séjoura a vocation à devenir un outil de gestion unifié pour les résidences meublées, hôtels et autres établissements d’hébergement : un système dans lequel les opérations quotidiennes, les équipes, les finances et la distribution en ligne travaillent à partir d’informations cohérentes.
