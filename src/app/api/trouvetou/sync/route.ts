@@ -65,7 +65,10 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     ((Boolean(syncSecret) && provided === syncSecret) ||
       (Boolean(cronSecret) && provided === cronSecret));
   if (!authorized) {
-    return NextResponse.json({ ok: true, configured });
+    return NextResponse.json(
+      { ok: false, error: configured ? "Non autorisé." : "Configuration de synchronisation incomplète." },
+      { status: configured ? 401 : 503 }
+    );
   }
 
   const result = await syncListingsToTrouvetou();
